@@ -1,67 +1,58 @@
 "use client";
 
-import { Check, Info, MapPin, Package, Truck } from "lucide-react";
-import { StatusPill, TONE_STYLES } from "@/components/status-pill";
+import { Info, Truck } from "lucide-react";
+import { StatusPill } from "@/components/status-pill";
 import {
   DELIVERY_META,
   DELIVERY_STEPS,
   type DeliveryStatus,
-  type StatusTone,
 } from "@/lib/order-status";
+import type { ShipmentMode } from "@/lib/delivery";
 
 interface DeliveryCardProps {
   status: DeliveryStatus | null;
+  mode?: ShipmentMode | null;
 }
 
-const STEP_ICONS = {
-  shipping: Package,
-  in_transit: Truck,
-  received: MapPin,
-} as const;
-
-function DeliveryStepIcon({
-  state,
-  tone,
-  icon,
-  index,
-}: {
-  state: "done" | "current" | "future";
-  tone: StatusTone;
-  icon: DeliveryStatus;
-  index: number;
-}) {
-  if (state === "done") {
-    return (
-      <span className="relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-solid text-white shadow-[0_6px_14px_-8px_rgba(14,111,92,0.8)]">
-        <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-      </span>
-    );
-  }
-  if (state === "current") {
-    const styles = TONE_STYLES[tone];
-    const Icon = STEP_ICONS[icon];
-    return (
-      <span
-        className={`relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-paper text-white shadow-[0_6px_14px_-8px_rgba(14,111,92,0.7)] ring-4 ring-step-ring ${styles.bar}`}
-      >
-        <Icon className="h-3.5 w-3.5" />
-      </span>
-    );
-  }
-  return (
-    <span className="relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line-strong bg-paper text-[10px] font-extrabold text-muted">
-      {index + 1}
-    </span>
-  );
-}
-
-export default function DeliveryCard({ status }: DeliveryCardProps) {
+export default function DeliveryCard({
+  status,
+  mode = null,
+}: DeliveryCardProps) {
   const meta = status ? DELIVERY_META[status] : null;
-  const current = meta ? meta.stepIndex : -1;
+  const isPartial = mode === "partial";
+
+  const headerTitle = !meta
+    ? "Начнётся после оплаты"
+    : !mode
+      ? "Выберите способ отправки"
+      : isPartial
+        ? "Доставка по частям"
+        : "Отслеживание заказа";
+
+  const description = !meta
+    ? "После оплаты здесь появится цепочка доставки: отправка, путь и получение. После получения можно оставить отзыв и оценку."
+    : !mode
+      ? "Оплата получена. Выберите способ отправки в карточке статуса — одним местом или по частям. После выбора здесь появится отслеживание."
+      : isPartial
+        ? status === "shipping"
+          ? "Заказ отправляется по частям по мере поступления на склад."
+          : status === "in_transit"
+            ? "Части заказа переданы в доставку и находятся в пути."
+            : "Все части заказа доставлены и получены."
+        : meta.description;
+
+  const hint = !meta
+    ? "Цепочка доставки: отправка → в пути → получено. После получения можно оставить отзыв и оценку."
+    : !mode
+      ? "Выберите способ отправки в карточке статуса — после этого здесь появится отслеживание."
+      : isPartial
+        ? "Статусы частей и их состав — в блоке «Детали доставки» в основной карточке."
+        : meta.hint;
 
   return (
     <section
       id="delivery"
+      data-delivery-mode={mode ?? "unset"}
       className="rounded-[28px] border border-line bg-paper p-5 shadow-card sm:p-6"
       aria-labelledby="delivery-title"
     >
@@ -84,12 +75,14 @@ export default function DeliveryCard({ status }: DeliveryCardProps) {
               Доставка
             </h2>
             <div className="mt-0.5 text-xs font-bold text-ink">
-              {meta ? "Отслеживание заказа" : "Начнётся после оплаты"}
+              {headerTitle}
             </div>
           </div>
         </div>
-        {meta ? (
+        {meta && mode ? (
           <StatusPill tone={meta.tone}>{meta.label}</StatusPill>
+        ) : meta && !mode ? (
+          <StatusPill tone="amber">Нужен выбор</StatusPill>
         ) : (
           <span className="rounded-full border border-line bg-surface-soft px-2.5 py-1 text-[10px] font-extrabold text-muted">
             Ожидает оплаты
@@ -98,59 +91,30 @@ export default function DeliveryCard({ status }: DeliveryCardProps) {
       </div>
 
       <p className="mt-3.5 text-[12px] leading-relaxed text-ink-soft">
-        {meta
-          ? meta.description
-          : "После оплаты здесь появится цепочка доставки: отправка, путь и получение. После получения можно оставить отзыв и оценку."}
+        {description}
       </p>
 
-      <ol className="mt-4">
-        {DELIVERY_STEPS.map((step, index) => {
-          const state =
-            index < current ? "done" : index === current ? "current" : "future";
-          const lineDone = index < current;
-          return (
+      {!meta && (
+        <ol className="mt-4 grid grid-cols-3 gap-2">
+          {DELIVERY_STEPS.map((step, index) => (
             <li
               key={step.key}
-              className="relative flex gap-3 pb-4 last:pb-0"
+              className="rounded-xl border border-line bg-surface-muted p-2.5"
             >
-              {index < DELIVERY_STEPS.length - 1 && (
-                <span
-                  aria-hidden
-                  className={`absolute left-[15px] top-8 h-[calc(100%-24px)] w-[2px] rounded-full ${
-                    lineDone ? "bg-brand/50" : "bg-line"
-                  }`}
-                />
-              )}
-              <DeliveryStepIcon
-                state={state}
-                tone={meta?.tone ?? "slate"}
-                icon={step.key}
-                index={index}
-              />
-              <div className="pt-1">
-                <div
-                  className={`text-xs font-bold ${
-                    state === "future" ? "text-muted" : "text-ink"
-                  }`}
-                >
-                  {step.label}
-                </div>
-                <div className="mt-0.5 text-[10px] text-muted">
-                  {step.caption}
-                </div>
+              <div className="text-[10px] font-extrabold text-muted/70">
+                {index + 1}
+              </div>
+              <div className="mt-1 text-[11px] font-bold text-ink-soft">
+                {step.label}
               </div>
             </li>
-          );
-        })}
-      </ol>
+          ))}
+        </ol>
+      )}
 
       <div className="mt-4 flex gap-2.5 rounded-2xl border border-line bg-surface-muted p-3.5">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
-        <p className="text-[11px] leading-relaxed text-muted">
-          {meta
-            ? meta.hint
-            : "Цепочка доставки: отправка → в пути → получено. После получения можно оставить отзыв и оценку."}
-        </p>
+        <p className="text-[11px] leading-relaxed text-muted">{hint}</p>
       </div>
     </section>
   );

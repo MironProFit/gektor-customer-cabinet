@@ -90,6 +90,23 @@ export const ORDER = {
   items: ORDER_ITEMS,
 };
 
+const confirmedPendingOffer = rawOrder.pendingConfirmationOffer;
+
+export const CONFIRMED_ORDER_ITEMS: OrderItem[] = ORDER_ITEMS.map((item) => {
+  if (item.id !== confirmedPendingOffer.itemId) return item;
+  return {
+    ...item,
+    offer: {
+      supplierName: confirmedPendingOffer.supplierName,
+      supplierSku: confirmedPendingOffer.supplierSku,
+      unitPrice: confirmedPendingOffer.unitPriceKopecks / 100,
+      lineTotal: confirmedPendingOffer.lineTotalKopecks / 100,
+    },
+    shippingEta: confirmedPendingOffer.shippingEta,
+    status: "matched",
+  };
+});
+
 export function itemSum(item: OrderItem): number | null {
   return item.offer ? item.offer.lineTotal : null;
 }

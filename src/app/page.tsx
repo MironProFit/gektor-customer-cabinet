@@ -8,12 +8,18 @@ import StatusCard from "@/components/status-card";
 import SummaryCard from "@/components/summary-card";
 import OrderItems from "@/components/order-items";
 import PaymentCard from "@/components/payment-card";
-import ShipmentCard, { type ShipmentMode } from "@/components/shipment-card";
 import DeliveryCard from "@/components/delivery-card";
-import ReviewCard from "@/components/review-card";
+import ReviewModal, { type ReviewData } from "@/components/review-modal";
 import RequisitesCard from "@/components/requisites-card";
-import HowItWorksCard from "@/components/how-it-works-card";
-import { ORDER, assetPath, itemsTotal } from "@/lib/order-data";
+import StatusHelpModal from "@/components/status-help-modal";
+import CompletedOrders from "@/components/completed-orders";
+import {
+  CONFIRMED_ORDER_ITEMS,
+  ORDER,
+  assetPath,
+  formatMoney,
+  itemsTotal,
+} from "@/lib/order-data";
 import {
   DEFAULT_DEMO_STATE,
   getDemoState,
@@ -21,21 +27,31 @@ import {
   type DeliveryStatus,
   type DemoStateId,
 } from "@/lib/order-status";
+import {
+  buildDeliveryParts,
+  type ShipmentMode,
+} from "@/lib/delivery";
 
 export default function HomePage() {
   const [demoStateId, setDemoStateId] =
     useState<DemoStateId>(DEFAULT_DEMO_STATE);
   const [notice, setNotice] = useState<string | null>(null);
-  const [shipmentMode, setShipmentMode] = useState<ShipmentMode>("single");
+  const [pendingConfirmed, setPendingConfirmed] = useState(false);
+  const [shipmentMode, setShipmentMode] = useState<ShipmentMode | null>(null);
   const [deliveryStatus, setDeliveryStatus] =
     useState<DeliveryStatus>("shipping");
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [review, setReview] = useState<ReviewData | null>(null);
 
   const demo = getDemoState(demoStateId);
   const processingMeta = PROCESSING_META[demo.processing];
 
-  const activeItems = demo.excludePending
-    ? ORDER.items.filter((item) => Boolean(item.offer))
-    : ORDER.items;
+  const activeItems = pendingConfirmed
+    ? CONFIRMED_ORDER_ITEMS
+    : demo.excludePending
+      ? ORDER.items.filter((item) => Boolean(item.offer))
+      : ORDER.items;
   const totalCount = activeItems.length;
   const matchedCount = demo.showOffers
     ? activeItems.filter((item) => Boolean(item.offer)).length
@@ -52,32 +68,63 @@ export default function HomePage() {
     return () => window.clearTimeout(timer);
   }, [notice]);
 
-  const handleDemoChange = useCallback((next: DemoStateId) => {
-    setDemoStateId(next);
-    if (next === "paid") setDeliveryStatus("shipping");
-    setNotice(null);
-  }, []);
+  const handleDemoChange = useCallback(
+    (next: DemoStateId) => {
+      if (next === demoStateId) return;
+      setDemoStateId(next);
+      setReview(null);
+      setReviewOpen(false);
+      if (next !== "paid") setPendingConfirmed(false);
+      if (next === "paid") {
+        setDeliveryStatus("shipping");
+        setShipmentMode(null);
+      }
+      setNotice(null);
+    },
+    [demoStateId],
+  );
 
-  const handleDeliveryChange = useCallback((next: DeliveryStatus) => {
-    setDeliveryStatus(next);
-    setNotice(
-      next === "shipping"
-        ? "Заказ передан в доставку."
-        : next === "in_transit"
-          ? "Заказ в пути."
-          : "Заказ получен. Оставьте отзыв о заказе.",
-    );
-  }, []);
+  const handleDeliveryChange = useCallback(
+    (next: DeliveryStatus) => {
+      if (!shipmentMode) {
+        setDeliveryStatus("shipping");
+        setReview(null);
+        setReviewOpen(false);
+        setNotice("Выберите способ отправки: одним местом или по частям.");
+        return;
+      }
+      if (next === deliveryStatus) return;
+      setDeliveryStatus(next);
+      setReview(null);
+      setReviewOpen(false);
+      setNotice(
+        next === "shipping"
+          ? "Заказ передан в доставку."
+          : next === "in_transit"
+            ? "Заказ в пути."
+            : "Заказ получен. Оставьте отзыв о заказе.",
+      );
+    },
+    [deliveryStatus, shipmentMode],
+  );
 
   const handleConfirmPending = useCallback(() => {
-    setDemoStateId("processing");
+    setPendingConfirmed(true);
+    setDemoStateId("offer_ready");
+    setReview(null);
+    setReviewOpen(false);
     setNotice(
-      "Подтверждение получено. Менеджер продолжает подбор позиции №10.",
+      `Позиция №10 подтверждена и подобрана. В заказе 10 позиций, итог ${formatMoney(
+        itemsTotal(CONFIRMED_ORDER_ITEMS),
+      )} — счёт готов к оплате.`,
     );
   }, []);
 
   const handleExcludePending = useCallback(() => {
+    setPendingConfirmed(false);
     setDemoStateId("offer_ready");
+    setReview(null);
+    setReviewOpen(false);
     setNotice(
       "Позиция №10 исключена. Итог 131 786 ₽ зафиксирован — счёт готов к оплате.",
     );
@@ -86,11 +133,83 @@ export default function HomePage() {
   const handlePay = useCallback(() => {
     setDemoStateId("paid");
     setDeliveryStatus("shipping");
-    setNotice("Оплата получена. Заказ передан в доставку.");
+    setReview(null);
+    setReviewOpen(false);
+    setShipmentMode(null);
+    setNotice("Оплата получена. Выберите способ отправки заказа.");
   }, []);
 
+  const handleShipmentSelect = useCallback(
+    (mode: ShipmentMode) => {
+      if (shipmentMode === mode) return;
+      setShipmentMode(mode);
+      setNotice(
+        `Способ отправки: ${mode === "single" ? "Одним местом" : "По частям"}.`,
+      );
+    },
+    [shipmentMode],
+  );
+
+  const handleHelpOpen = useCallback(() => {
+    setHelpOpen(true);
+  }, []);
+
+  const handleHelpClose = useCallback(() => {
+    setHelpOpen(false);
+  }, []);
+
+  const handleReviewClick = useCallback(() => {
+    setReviewOpen(true);
+  }, []);
+
+  const handleReviewClose = useCallback(() => {
+    setReviewOpen(false);
+  }, []);
+
+  const handleReviewSubmit = useCallback((nextReview: ReviewData) => {
+    setReview(nextReview);
+    setReviewOpen(false);
+    setNotice(
+      `Спасибо за отзыв! Ваша оценка — ${nextReview.rating} из 5.`,
+    );
+  }, []);
+
+  const processingDescription =
+    pendingConfirmed && demo.processing === "offer_ready"
+      ? `Позиция №10 «Тройник DN160/110 45°» подтверждена покупателем и подобрана у поставщика. В заказе 10 подобранных позиций, итог ${formatMoney(totalAmount)} зафиксирован и входит в финальный счёт.`
+      : pendingConfirmed && demo.processing === "closed"
+        ? "Оплата по счёту получена, заказ передан в доставку. В заказе 10 позиций, включая подтверждённую позицию №10."
+        : processingMeta.description;
   const deliveryStarted = demo.payment === "paid";
   const activeDelivery = deliveryStarted ? deliveryStatus : null;
+  const reviewSubmitted = review !== null;
+  const statusAnimationKey = [
+    demoStateId,
+    pendingConfirmed ? "confirmed" : "base",
+    shipmentMode ?? "no-shipment",
+    activeDelivery ?? "no-delivery",
+    reviewSubmitted
+      ? `review-${review?.rating ?? 0}-${review?.comment.length ?? 0}`
+      : "no-review",
+  ].join("|");
+  const shipmentParts =
+    shipmentMode && activeDelivery
+      ? buildDeliveryParts(activeItems, shipmentMode, activeDelivery)
+      : [];
+  const isCompletedOrder = activeDelivery === "received";
+  const currentOrderHistory = isCompletedOrder
+    ? {
+        number: ORDER.number,
+        completedAt: "2 января 2027",
+        delivery:
+          shipmentMode === "partial"
+            ? "По частям"
+            : shipmentMode === "single"
+              ? "Одним местом"
+              : "Доставка",
+        items: activeItems,
+      }
+    : null;
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -102,6 +221,11 @@ export default function HomePage() {
           onChange={handleDemoChange}
           deliveryStatus={deliveryStatus}
           onDeliveryChange={handleDeliveryChange}
+          hintOverride={
+            pendingConfirmed && demoStateId === "offer_ready"
+              ? `Позиция №10 подтверждена: 10 из 10 позиций подобраны, итог ${formatMoney(totalAmount)} финальный.`
+              : null
+          }
         />
 
         <div className="mt-5 flex flex-col gap-4 sm:mt-6 xl:flex-row xl:items-end xl:justify-between">
@@ -124,7 +248,7 @@ export default function HomePage() {
               </span>
             </div>
             <p className="mt-2 max-w-[680px] text-[13px] leading-relaxed text-muted sm:text-sm">
-              {processingMeta.description}
+              {processingDescription}
             </p>
           </div>
 
@@ -161,68 +285,159 @@ export default function HomePage() {
         </div>
 
         <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-          <div className="min-w-0 animate-rise lg:col-start-1 lg:row-start-1">
+          <div className="relative z-20 min-w-0 animate-rise lg:col-start-1 lg:row-start-1">
             <StatusCard
               status={demo.processing}
+              deliveryStatus={activeDelivery}
+              shipmentMode={shipmentMode}
+              deliveryParts={shipmentParts}
+              pendingConfirmed={pendingConfirmed}
+              orderTotal={totalAmount}
+              reviewSubmitted={reviewSubmitted}
+              reviewRating={review?.rating ?? null}
               onConfirm={handleConfirmPending}
               onExclude={handleExcludePending}
+              onChooseShipment={handleShipmentSelect}
+              onReviewClick={handleReviewClick}
+              onHelpClick={handleHelpOpen}
+              contentKey={statusAnimationKey}
             />
           </div>
 
-          <div className="relative z-10 min-w-0 lg:col-start-2 lg:row-start-1">
-            <SummaryCard
-              showOffers={demo.showOffers}
-              showInvoice={demo.showInvoice}
-              totalAmount={totalAmount}
-              matchedCount={matchedCount}
-              totalCount={totalCount}
-              pendingCount={pendingCount}
-              invoice={ORDER.invoice}
-            />
+          <div className="contents lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
+            <div className="relative z-10 order-1 min-w-0 lg:order-none">
+              <SummaryCard
+                showOffers={demo.showOffers}
+                showInvoice={demo.showInvoice}
+                totalAmount={totalAmount}
+                matchedCount={matchedCount}
+                totalCount={totalCount}
+                pendingCount={pendingCount}
+                invoice={ORDER.invoice}
+              />
+            </div>
+
+            {!isCompletedOrder && (
+              <div
+                key={`payment-${demo.payment}`}
+                className="order-3 min-w-0 animate-panel-enter lg:order-none"
+              >
+                <PaymentCard
+                  status={demo.payment}
+                  onPay={demo.payment === "unpaid" ? handlePay : undefined}
+                />
+              </div>
+            )}
+
+            {activeDelivery && !isCompletedOrder && (
+              <div
+                key={`delivery-${activeDelivery}-${shipmentMode ?? "unset"}`}
+                className="order-3 min-w-0 animate-panel-enter lg:order-none"
+              >
+                <DeliveryCard status={activeDelivery} mode={shipmentMode} />
+              </div>
+            )}
+
+            <div className="order-4 min-w-0 lg:order-none">
+              <RequisitesCard payer={ORDER.payer} />
+            </div>
           </div>
 
-          <div className="min-w-0 lg:col-start-1 lg:row-start-2">
-            <OrderItems
-              items={activeItems}
-              showOffers={demo.showOffers}
-              pendingAttention={demo.processing === "action_required"}
-              excludedNote={
-                demo.excludePending
-                  ? "Позиция №10 «Тройник DN160/110 45°» исключена покупателем и не входит в заказ."
-                  : undefined
-              }
-            />
-          </div>
-
-          <div className="flex min-w-0 flex-col gap-5 lg:col-start-2 lg:row-start-2 lg:gap-6">
-            <PaymentCard
-              status={demo.payment}
-              onPay={demo.payment === "unpaid" ? handlePay : undefined}
-            />
-            <ShipmentCard mode={shipmentMode} onChange={setShipmentMode} />
-            <DeliveryCard status={activeDelivery} />
-            {activeDelivery === "received" && <ReviewCard />}
-            <RequisitesCard payer={ORDER.payer} />
-            <HowItWorksCard />
-          </div>
+          {isCompletedOrder ? (
+            <div
+              key="completed-orders"
+              className="order-2 min-w-0 animate-panel-enter lg:order-none lg:col-start-1 lg:row-start-2"
+            >
+              <CompletedOrders currentOrder={currentOrderHistory} />
+            </div>
+          ) : (
+            <div
+              key="active-items"
+              className="order-2 min-w-0 animate-panel-enter lg:order-none lg:col-start-1 lg:row-start-2"
+            >
+              <OrderItems
+                items={activeItems}
+                showOffers={demo.showOffers}
+                pendingAttention={demo.processing === "action_required"}
+                excludedNote={
+                  !pendingConfirmed && demo.excludePending
+                    ? "Позиция №10 «Тройник DN160/110 45°» исключена покупателем и не входит в заказ."
+                    : undefined
+                }
+                orderNumber={ORDER.number}
+              />
+            </div>
+          )}
         </div>
+
+        {!isCompletedOrder && (
+          <div className="mt-5 animate-panel-enter sm:mt-6">
+            <CompletedOrders />
+          </div>
+        )}
       </main>
 
       <footer className="border-t border-line/80 bg-footer/70">
-        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-1.5 px-4 py-5 text-[11px] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <span>Гектор · Кабинет покупателя · Прототип</span>
-          <span>
-            Демонстрация оплаты в прототипе. Учебный счёт не является реальным
-            платёжным документом, данные и документы вымышлены.
-          </span>
+        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-2.5 px-4 py-5 text-[11px] text-muted sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
+            <span>Гектор · Кабинет покупателя · Прототип</span>
+            <span>
+              Демонстрация оплаты в прототипе. Учебный счёт не является реальным
+              платёжным документом, данные и документы вымышлены.
+            </span>
+          </div>
+          <div
+            data-developer-credit="true"
+            className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line/80 pt-2.5"
+          >
+            <span>
+              Разработано{" "}
+              <a
+                href="https://klichapp.ru/dev"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-brand underline-offset-2 hover:underline"
+              >
+                Miron WebDev
+              </a>{" "}
+              в качестве тестового задания.
+            </span>
+            <span
+              aria-hidden
+              className="hidden text-line-strong sm:inline"
+            >
+              ·
+            </span>
+            <a
+              href="https://klichapp.ru/dev"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-brand underline-offset-2 hover:underline"
+            >
+              Контакты: https://klichapp.ru/dev
+            </a>
+          </div>
         </div>
       </footer>
 
+      <StatusHelpModal open={helpOpen} onClose={handleHelpClose} />
+
+      <ReviewModal
+        open={reviewOpen}
+        onClose={handleReviewClose}
+        onSubmit={handleReviewSubmit}
+        initialReview={review}
+        orderNumber={ORDER.number}
+        positionsCount={totalCount}
+        totalLabel={formatMoney(totalAmount)}
+      />
+
       {notice && (
         <div
+          key={notice}
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 left-1/2 z-50 max-w-[calc(100vw-2rem)] -translate-x-1/2 animate-rise rounded-2xl bg-ink px-4 py-3 text-xs font-semibold text-canvas shadow-lift"
+          className="animate-toast fixed bottom-5 left-1/2 z-50 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl bg-ink px-4 py-3 text-xs font-semibold text-canvas shadow-lift"
         >
           {notice}
         </div>

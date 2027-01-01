@@ -150,6 +150,11 @@
     0 24px 48px -24px rgba(0, 0, 0, 0.65);
 }
 
+@theme {
+  --default-transition-duration: 220ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 0.8, 0.28, 1);
+}
+
 @theme inline {
   --font-sans: var(--font-manrope);
 
@@ -285,6 +290,15 @@ button:disabled,
   cursor: not-allowed;
 }
 
+button,
+a[href],
+[role="button"] {
+  transition-property: color, background-color, border-color, box-shadow,
+    transform, opacity, filter;
+  transition-duration: 220ms;
+  transition-timing-function: cubic-bezier(0.22, 0.8, 0.28, 1);
+}
+
 :focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 3px;
@@ -301,6 +315,90 @@ button:disabled,
   }
 }
 
+@keyframes content-swap {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dropdown-in-down {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dropdown-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.98);
+  }
+}
+
+@keyframes modal-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @keyframes soft-pulse {
   0%,
   100% {
@@ -312,7 +410,45 @@ button:disabled,
 }
 
 .animate-rise {
-  animation: rise-in 0.38s cubic-bezier(0.22, 0.75, 0.3, 1) both;
+  animation: rise-in 0.48s cubic-bezier(0.22, 0.8, 0.28, 1) backwards;
+}
+
+.animate-content-swap {
+  animation: content-swap 0.42s cubic-bezier(0.22, 0.8, 0.28, 1) backwards;
+}
+
+.animate-panel-enter {
+  animation: panel-enter 0.48s cubic-bezier(0.22, 0.8, 0.28, 1) backwards;
+}
+
+.dropdown-panel {
+  animation-duration: 0.26s;
+  animation-timing-function: cubic-bezier(0.22, 0.8, 0.28, 1);
+  animation-fill-mode: backwards;
+}
+
+.dropdown-panel-down {
+  transform-origin: top center;
+  animation-name: dropdown-in-down;
+}
+
+.dropdown-panel-up {
+  transform-origin: bottom center;
+  animation-name: dropdown-in-up;
+}
+
+.animate-toast {
+  animation:
+    toast-in 0.34s cubic-bezier(0.22, 0.8, 0.28, 1) backwards,
+    toast-out 0.3s ease 3.05s forwards;
+}
+
+.animate-modal-backdrop {
+  animation: modal-backdrop-in 0.25s ease-out backwards;
+}
+
+.animate-modal-panel {
+  animation: modal-panel-in 0.38s cubic-bezier(0.22, 0.8, 0.28, 1) backwards;
 }
 
 .status-dot-live {

@@ -1,6 +1,7 @@
 "use client";
 
 import { Download, FileText, Info, Lock } from "lucide-react";
+import AnimatedNumber from "@/components/animated-number";
 import { assetPath, formatMoney, type InvoiceInfo } from "@/lib/order-data";
 
 interface SummaryCardProps {
@@ -24,6 +25,11 @@ export default function SummaryCard({
 }: SummaryCardProps) {
   const progress = Math.round((matchedCount / Math.max(totalCount, 1)) * 100);
   const isPreliminary = showOffers && pendingCount > 0;
+  const summaryNoteKey = !showOffers
+    ? "waiting"
+    : isPreliminary
+      ? "preliminary"
+      : "final";
 
   return (
     <section
@@ -45,7 +51,7 @@ export default function SummaryCard({
           </div>
         </div>
         <span
-          className={`rounded-full border px-2.5 py-1 text-[10px] font-extrabold ${
+          className={`rounded-full border px-2.5 py-1 text-[10px] font-extrabold transition-colors duration-300 ${
             showOffers && pendingCount > 0
               ? "border-amber-line bg-amber-soft text-amber"
               : showOffers
@@ -62,8 +68,11 @@ export default function SummaryCard({
       </div>
 
       <div className="mt-3 flex items-end gap-2">
-        <div className="text-[38px] font-extrabold leading-none tracking-[-0.055em] text-ink sm:text-[42px]">
-          {showOffers ? formatMoney(totalAmount) : "—"}
+        <div className="text-[38px] font-extrabold leading-none tracking-[-0.055em] tabular-nums text-ink sm:text-[42px]">
+          <AnimatedNumber
+            value={showOffers ? totalAmount : 0}
+            format={(value) => (showOffers ? formatMoney(value) : "—")}
+          />
         </div>
       </div>
 
@@ -76,37 +85,39 @@ export default function SummaryCard({
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-track">
           <div
-            className="h-full rounded-full bg-brand transition-all duration-500"
+            className="h-full rounded-full bg-brand transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{ width: `${showOffers ? progress : 0}%` }}
           />
         </div>
       </div>
 
-      {showOffers && pendingCount > 0 ? (
-        <div className="mt-4 flex gap-2.5 rounded-2xl border border-amber-line bg-amber-soft p-3.5">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber" />
-          <p className="text-[11px] leading-relaxed text-amber-ink">
-            <span className="font-bold text-amber">Итог предварительный.</span>{" "}
-            Позиция №10 ещё подбирается и не входит в сумму — после её подбора
-            стоимость может измениться.
-          </p>
-        </div>
-      ) : showOffers ? (
-        <div className="mt-4 flex gap-2.5 rounded-2xl border border-brand-line bg-brand-soft p-3.5">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-          <p className="text-[11px] leading-relaxed text-brand-ink">
-            Все позиции закрыты, стоимость зафиксирована.
-          </p>
-        </div>
-      ) : (
-        <div className="mt-4 flex gap-2.5 rounded-2xl border border-line bg-surface-soft p-3.5">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
-          <p className="text-[11px] leading-relaxed text-muted">
-            Менеджер проверяет список. Цены, сроки и счёт появятся после начала
-            подбора.
-          </p>
-        </div>
-      )}
+      <div key={summaryNoteKey} className="animate-content-swap">
+        {showOffers && pendingCount > 0 ? (
+          <div className="mt-4 flex gap-2.5 rounded-2xl border border-amber-line bg-amber-soft p-3.5">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber" />
+            <p className="text-[11px] leading-relaxed text-amber-ink">
+              <span className="font-bold text-amber">Итог предварительный.</span>{" "}
+              Позиция №10 ещё подбирается и не входит в сумму — после её подбора
+              стоимость может измениться.
+            </p>
+          </div>
+        ) : showOffers ? (
+          <div className="mt-4 flex gap-2.5 rounded-2xl border border-brand-line bg-brand-soft p-3.5">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
+            <p className="text-[11px] leading-relaxed text-brand-ink">
+              Все позиции закрыты, стоимость зафиксирована.
+            </p>
+          </div>
+        ) : (
+          <div className="mt-4 flex gap-2.5 rounded-2xl border border-line bg-surface-soft p-3.5">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
+            <p className="text-[11px] leading-relaxed text-muted">
+              Менеджер проверяет список. Цены, сроки и счёт появятся после начала
+              подбора.
+            </p>
+          </div>
+        )}
+      </div>
 
       <div className="mt-5 border-t border-line pt-5">
         <div className="mb-3 flex items-center justify-between gap-2">

@@ -70,7 +70,7 @@ export function StatusPill({
   const styles = TONE_STYLES[tone];
   return (
     <span
-      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold tracking-[-0.01em] ${styles.pill} ${className}`}
+      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold tracking-[-0.01em] transition-colors duration-300 ${styles.pill} ${className}`}
     >
       <span
         className={`h-2 w-2 shrink-0 rounded-full ${styles.dot} ${pulse ? "status-dot-live" : ""}`}
