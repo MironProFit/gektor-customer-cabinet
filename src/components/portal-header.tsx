@@ -3,7 +3,15 @@ import { ORDER } from "@/lib/order-data";
 import ThemeToggle from "@/components/ThemeToggle";
 import RequisitesMenu from "@/components/requisites-menu";
 
-export default function PortalHeader() {
+interface PortalHeaderProps {
+  showInvoice?: boolean;
+  isPreliminary?: boolean;
+}
+
+export default function PortalHeader({
+  showInvoice = false,
+  isPreliminary = false,
+}: PortalHeaderProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-line/80 bg-canvas/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8">
@@ -40,6 +48,8 @@ export default function PortalHeader() {
             payer={ORDER.payer}
             orderNumber={ORDER.number}
             invoice={ORDER.invoice}
+            showInvoice={showInvoice}
+            isPreliminary={isPreliminary}
           />
         </div>
       </div>

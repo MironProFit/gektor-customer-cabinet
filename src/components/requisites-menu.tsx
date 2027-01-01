@@ -8,12 +8,16 @@ interface RequisitesMenuProps {
   payer: Payer;
   orderNumber: string;
   invoice: InvoiceInfo;
+  showInvoice: boolean;
+  isPreliminary: boolean;
 }
 
 export default function RequisitesMenu({
   payer,
   orderNumber,
   invoice,
+  showInvoice,
+  isPreliminary,
 }: RequisitesMenuProps) {
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -147,19 +151,39 @@ export default function RequisitesMenu({
                 № {orderNumber}
               </div>
             </div>
-            <a
-              href={assetPath(invoice.url)}
-              download={invoice.filename}
-              className="rounded-xl border border-brand-line bg-brand-soft px-3 py-2.5 transition hover:brightness-[0.98]"
-            >
-              <div className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-brand">
-                Документ
+            {showInvoice ? (
+              <a
+                href={assetPath(invoice.url)}
+                download={invoice.filename}
+                data-requisites-invoice-link="true"
+                aria-label={
+                  isPreliminary
+                    ? "Скачать предварительный расчёт"
+                    : "Скачать счёт PDF"
+                }
+                className="rounded-xl border border-brand-line bg-brand-soft px-3 py-2.5 transition hover:brightness-[0.98]"
+              >
+                <div className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-brand">
+                  {isPreliminary ? "Предварительный расчёт" : "Документ"}
+                </div>
+                <div className="mt-1 flex items-center gap-1.5 text-[12px] font-bold text-brand-ink">
+                  {invoice.number}
+                  <Download className="h-3.5 w-3.5 shrink-0" />
+                </div>
+              </a>
+            ) : (
+              <div
+                data-requisites-invoice-missing="true"
+                className="rounded-xl border border-line bg-surface-subtle px-3 py-2.5"
+              >
+                <div className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-muted">
+                  Документ
+                </div>
+                <div className="mt-1 text-[12px] font-bold text-muted">
+                  Не сформирован
+                </div>
               </div>
-              <div className="mt-1 flex items-center gap-1.5 text-[12px] font-bold text-brand-ink">
-                {invoice.number}
-                <Download className="h-3.5 w-3.5 shrink-0" />
-              </div>
-            </a>
+            )}
           </div>
 
           <div className="mt-4 flex gap-2.5 rounded-2xl border border-amber-line bg-amber-soft p-3.5">

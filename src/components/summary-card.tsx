@@ -12,6 +12,8 @@ interface SummaryCardProps {
   totalCount: number;
   pendingCount: number;
   invoice: InvoiceInfo;
+  isPaid?: boolean;
+  isCompleted?: boolean;
 }
 
 export default function SummaryCard({
@@ -22,6 +24,8 @@ export default function SummaryCard({
   totalCount,
   pendingCount,
   invoice,
+  isPaid = false,
+  isCompleted = false,
 }: SummaryCardProps) {
   const progress = Math.round((matchedCount / Math.max(totalCount, 1)) * 100);
   const isPreliminary = showOffers && pendingCount > 0;
@@ -119,74 +123,98 @@ export default function SummaryCard({
         )}
       </div>
 
-      <div className="mt-5 border-t border-line pt-5">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-surface-icon text-brand ring-1 ring-line">
-              <FileText className="h-4 w-4" />
-            </span>
-            <div>
-              <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted">
-                Документ
+      {!isCompleted && (
+        <div
+          data-summary-document="true"
+          className="mt-5 border-t border-line pt-5"
+        >
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="grid h-8 w-8 place-items-center rounded-xl bg-surface-icon text-brand ring-1 ring-line">
+                <FileText className="h-4 w-4" />
+              </span>
+              <div>
+                <div className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted">
+                  Документ
+                </div>
+                <div className="text-xs font-bold text-ink">{invoice.number}</div>
               </div>
-              <div className="text-xs font-bold text-ink">{invoice.number}</div>
             </div>
+            <span className="rounded-full border border-line bg-surface-soft px-2 py-1 text-[9px] font-bold uppercase tracking-[0.1em] text-muted">
+              PDF
+            </span>
           </div>
-          <span className="rounded-full border border-line bg-surface-soft px-2 py-1 text-[9px] font-bold uppercase tracking-[0.1em] text-muted">
-            PDF
-          </span>
-        </div>
 
-        {showInvoice ? (
-          <>
-            <a
-              href={assetPath(invoice.url)}
-              download={invoice.filename}
-              className="group flex w-full items-center justify-between gap-3 rounded-2xl bg-brand-solid px-4 py-3.5 text-left text-white shadow-[0_14px_28px_-18px_rgba(14,111,92,0.9)] transition hover:bg-brand-solid-hover active:scale-[0.99]"
-            >
-              <span className="flex items-center gap-2.5">
-                <span className="grid h-8 w-8 place-items-center rounded-xl bg-white/15">
-                  <Download className="h-4 w-4" />
-                </span>
-                <span>
-                  <span className="block text-xs font-extrabold">
-                    {isPreliminary
-                      ? "Скачать предварительный расчёт"
-                      : "Скачать счёт PDF"}
+          {showInvoice ? (
+            <>
+              <a
+                href={assetPath(invoice.url)}
+                download={invoice.filename}
+                data-summary-invoice-link="true"
+                className={`group flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3.5 text-left transition active:scale-[0.99] ${
+                  isPaid
+                    ? "border border-brand-line bg-paper text-brand-ink hover:bg-brand-soft"
+                    : "bg-brand-solid text-white shadow-[0_14px_28px_-18px_rgba(14,111,92,0.9)] hover:bg-brand-solid-hover"
+                }`}
+              >
+                <span className="flex items-center gap-2.5">
+                  <span
+                    className={`grid h-8 w-8 place-items-center rounded-xl ${
+                      isPaid ? "bg-brand-soft text-brand" : "bg-white/15"
+                    }`}
+                  >
+                    <Download className="h-4 w-4" />
                   </span>
-                  <span className="mt-0.5 block text-[10px] font-medium text-white/75">
-                    {isPreliminary
-                      ? "Предварительный расчёт · не для оплаты"
-                      : "Учебный счёт · демо-оплата"}
+                  <span>
+                    <span className="block text-xs font-extrabold">
+                      {isPreliminary
+                        ? "Скачать предварительный расчёт"
+                        : "Скачать счёт PDF"}
+                    </span>
+                    <span
+                      className={`mt-0.5 block text-[10px] font-medium ${
+                        isPaid ? "text-muted" : "text-white/75"
+                      }`}
+                    >
+                      {isPaid
+                        ? "Оплачен (демо) · документ для бухгалтерии"
+                        : isPreliminary
+                          ? "Предварительный расчёт · не для оплаты"
+                          : "Учебный счёт · демо-оплата"}
+                    </span>
                   </span>
                 </span>
-              </span>
-              <span className="text-lg leading-none text-white/80 transition group-hover:translate-x-0.5">
-                →
-              </span>
-            </a>
-            <p className="mt-2.5 text-[10px] leading-relaxed text-muted">
-              {isPreliminary
-                ? "Документ предварительный: позиция №10 в него не входит. Финальный счёт появится после завершения подбора."
-                : invoice.note}
-            </p>
-          </>
-        ) : (
-          <>
-            <button
-              type="button"
-              disabled
-              className="flex w-full items-center justify-center gap-2 rounded-2xl border border-line bg-surface-disabled px-4 py-3.5 text-xs font-extrabold text-muted"
-            >
-              <Lock className="h-4 w-4" />
-              Счёт пока не сформирован
-            </button>
-            <p className="mt-2.5 text-[10px] leading-relaxed text-muted">
-              Документ появится после проверки заявки менеджером.
-            </p>
-          </>
-        )}
-      </div>
+                <span
+                  className={`text-lg leading-none transition group-hover:translate-x-0.5 ${
+                    isPaid ? "text-brand" : "text-white/80"
+                  }`}
+                >
+                  →
+                </span>
+              </a>
+              <p className="mt-2.5 text-[10px] leading-relaxed text-muted">
+                {isPreliminary
+                  ? "Документ предварительный: позиция №10 в него не входит. Финальный счёт появится после завершения подбора."
+                  : invoice.note}
+              </p>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                disabled
+                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-line bg-surface-disabled px-4 py-3.5 text-xs font-extrabold text-muted"
+              >
+                <Lock className="h-4 w-4" />
+                Счёт пока не сформирован
+              </button>
+              <p className="mt-2.5 text-[10px] leading-relaxed text-muted">
+                Документ появится после проверки заявки менеджером.
+              </p>
+            </>
+          )}
+        </div>
+      )}
     </section>
   );
 }

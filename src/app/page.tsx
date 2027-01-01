@@ -212,7 +212,10 @@ export default function HomePage() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <PortalHeader />
+      <PortalHeader
+        showInvoice={demo.showInvoice}
+        isPreliminary={isPreliminary}
+      />
 
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-14 pt-5 sm:px-6 lg:px-8">
         <DemoBar
@@ -268,10 +271,11 @@ export default function HomePage() {
                   }`
                 : "Счёт не сформирован"}
             </div>
-            {demo.showInvoice && (
+            {demo.showInvoice && !isCompletedOrder && (
               <a
                 href={assetPath(ORDER.invoice.url)}
                 download={ORDER.invoice.filename}
+                data-header-invoice-link="true"
                 className="inline-flex items-center gap-2 rounded-full bg-paper px-3.5 py-2 text-[11px] font-extrabold text-ink shadow-sm ring-1 ring-line transition hover:bg-surface-hover hover:ring-line-strong"
               >
                 <Download className="h-3.5 w-3.5 text-brand" />
@@ -313,6 +317,8 @@ export default function HomePage() {
                 totalCount={totalCount}
                 pendingCount={pendingCount}
                 invoice={ORDER.invoice}
+                isPaid={demo.payment === "paid"}
+                isCompleted={isCompletedOrder}
               />
             </div>
 
