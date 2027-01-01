@@ -1,6 +1,6 @@
 "use client";
 
-import { CreditCard, PackageSearch, ReceiptText } from "lucide-react";
+import { CreditCard, PackageSearch, ReceiptText, Truck } from "lucide-react";
 
 const STEPS = [
   {
@@ -17,6 +17,11 @@ const STEPS = [
     icon: CreditCard,
     title: "Оплата после предложения",
     text: "Оплата доступна только после финального предложения. Статус оплаты отдельный: после оплаты заказ переходит к отгрузке.",
+  },
+  {
+    icon: Truck,
+    title: "Отгрузка",
+    text: "Можно выбрать отправку одним местом — только после поступления всех позиций на склад, или по частям — по мере поступления. Отгрузка начинается после оплаты.",
   },
 ];
 

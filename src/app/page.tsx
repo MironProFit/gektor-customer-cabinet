@@ -8,6 +8,7 @@ import StatusCard from "@/components/status-card";
 import SummaryCard from "@/components/summary-card";
 import OrderItems from "@/components/order-items";
 import PaymentCard from "@/components/payment-card";
+import ShipmentCard, { type ShipmentMode } from "@/components/shipment-card";
 import RequisitesCard from "@/components/requisites-card";
 import HowItWorksCard from "@/components/how-it-works-card";
 import { ORDER, assetPath, itemsTotal } from "@/lib/order-data";
@@ -22,6 +23,7 @@ export default function HomePage() {
   const [demoStateId, setDemoStateId] =
     useState<DemoStateId>(DEFAULT_DEMO_STATE);
   const [notice, setNotice] = useState<string | null>(null);
+  const [shipmentMode, setShipmentMode] = useState<ShipmentMode>("single");
 
   const demo = getDemoState(demoStateId);
   const processingMeta = PROCESSING_META[demo.processing];
@@ -171,6 +173,7 @@ export default function HomePage() {
               status={demo.payment}
               onPay={demo.payment === "unpaid" ? handlePay : undefined}
             />
+            <ShipmentCard mode={shipmentMode} onChange={setShipmentMode} />
             <RequisitesCard payer={ORDER.payer} />
             <HowItWorksCard />
           </div>
