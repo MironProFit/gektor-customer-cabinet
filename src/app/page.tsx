@@ -9,6 +9,8 @@ import SummaryCard from "@/components/summary-card";
 import OrderItems from "@/components/order-items";
 import PaymentCard from "@/components/payment-card";
 import ShipmentCard, { type ShipmentMode } from "@/components/shipment-card";
+import DeliveryCard from "@/components/delivery-card";
+import ReviewCard from "@/components/review-card";
 import RequisitesCard from "@/components/requisites-card";
 import HowItWorksCard from "@/components/how-it-works-card";
 import { ORDER, assetPath, itemsTotal } from "@/lib/order-data";
@@ -16,6 +18,7 @@ import {
   DEFAULT_DEMO_STATE,
   getDemoState,
   PROCESSING_META,
+  type DeliveryStatus,
   type DemoStateId,
 } from "@/lib/order-status";
 
@@ -24,6 +27,8 @@ export default function HomePage() {
     useState<DemoStateId>(DEFAULT_DEMO_STATE);
   const [notice, setNotice] = useState<string | null>(null);
   const [shipmentMode, setShipmentMode] = useState<ShipmentMode>("single");
+  const [deliveryStatus, setDeliveryStatus] =
+    useState<DeliveryStatus>("shipping");
 
   const demo = getDemoState(demoStateId);
   const processingMeta = PROCESSING_META[demo.processing];
@@ -49,7 +54,19 @@ export default function HomePage() {
 
   const handleDemoChange = useCallback((next: DemoStateId) => {
     setDemoStateId(next);
+    if (next === "paid") setDeliveryStatus("shipping");
     setNotice(null);
+  }, []);
+
+  const handleDeliveryChange = useCallback((next: DeliveryStatus) => {
+    setDeliveryStatus(next);
+    setNotice(
+      next === "shipping"
+        ? "Заказ передан в доставку."
+        : next === "in_transit"
+          ? "Заказ в пути."
+          : "Заказ получен. Оставьте отзыв о заказе.",
+    );
   }, []);
 
   const handleConfirmPending = useCallback(() => {
@@ -68,15 +85,24 @@ export default function HomePage() {
 
   const handlePay = useCallback(() => {
     setDemoStateId("paid");
-    setNotice("Оплата получена. Заказ передан на отгрузку.");
+    setDeliveryStatus("shipping");
+    setNotice("Оплата получена. Заказ передан в доставку.");
   }, []);
+
+  const deliveryStarted = demo.payment === "paid";
+  const activeDelivery = deliveryStarted ? deliveryStatus : null;
 
   return (
     <div className="flex min-h-screen flex-col">
       <PortalHeader />
 
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-14 pt-5 sm:px-6 lg:px-8">
-        <DemoBar value={demoStateId} onChange={handleDemoChange} />
+        <DemoBar
+          value={demoStateId}
+          onChange={handleDemoChange}
+          deliveryStatus={deliveryStatus}
+          onDeliveryChange={handleDeliveryChange}
+        />
 
         <div className="mt-5 flex flex-col gap-4 sm:mt-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="min-w-0">
@@ -174,6 +200,8 @@ export default function HomePage() {
               onPay={demo.payment === "unpaid" ? handlePay : undefined}
             />
             <ShipmentCard mode={shipmentMode} onChange={setShipmentMode} />
+            <DeliveryCard status={activeDelivery} />
+            {activeDelivery === "received" && <ReviewCard />}
             <RequisitesCard payer={ORDER.payer} />
             <HowItWorksCard />
           </div>

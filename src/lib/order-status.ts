@@ -49,8 +49,8 @@ export const PROCESSING_STEPS = [
   },
   {
     key: "closed",
-    label: "Заказ выполнен",
-    caption: "Оплата и отгрузка",
+    label: "Оплата получена",
+    caption: "Передача в доставку",
   },
 ] as const;
 
@@ -100,12 +100,12 @@ export const PROCESSING_META: Record<ProcessingStatus, ProcessingMeta> = {
     actionRequired: false,
   },
   closed: {
-    label: "Заказ выполнен",
+    label: "Оплата получена",
     tone: "emerald",
-    eyebrow: "Оплата получена",
+    eyebrow: "Заказ оплачен",
     description:
-      "Оплата по счёту получена, заказ передан на отгрузку. В заказе 9 позиций, позиция №10 исключена покупателем.",
-    next: "Мы сообщим, когда заказ будет отгружен. Состав заказа и учебный счёт остаются доступны в кабинете.",
+      "Оплата по счёту получена, заказ передан в доставку. В заказе 9 позиций, позиция №10 исключена покупателем.",
+    next: "Следите за доставкой в карточке «Доставка»: отправка, путь и получение. После получения можно оставить отзыв и оценку.",
     stepIndex: 3,
     actionRequired: false,
   },
@@ -138,7 +138,62 @@ export const PAYMENT_META: Record<PaymentStatus, PaymentMeta> = {
     shortLabel: "Оплачен",
     tone: "emerald",
     description:
-      "Оплата по счёту отмечена. Заказ передан на отгрузку.",
+      "Оплата по счёту отмечена. Заказ передан в доставку.",
+  },
+};
+
+export type DeliveryStatus = "shipping" | "in_transit" | "received";
+
+export interface DeliveryMeta {
+  label: string;
+  tone: StatusTone;
+  description: string;
+  hint: string;
+  stepIndex: number;
+}
+
+export const DELIVERY_STEPS = [
+  {
+    key: "shipping",
+    label: "Отправка",
+    caption: "Передача в доставку",
+  },
+  {
+    key: "in_transit",
+    label: "В пути",
+    caption: "Доставка в пути",
+  },
+  {
+    key: "received",
+    label: "Получено",
+    caption: "Заказ у покупателя",
+  },
+] as const;
+
+export const DELIVERY_META: Record<DeliveryStatus, DeliveryMeta> = {
+  shipping: {
+    label: "Отправка",
+    tone: "sky",
+    description:
+      "Оплата получена — заказ собирается на складе и передаётся в службу доставки.",
+    hint: "Следующий этап — «В пути». Мы сообщим, когда заказ отправится.",
+    stepIndex: 0,
+  },
+  in_transit: {
+    label: "В пути",
+    tone: "emerald",
+    description:
+      "Заказ передан в службу доставки и находится в пути к вам.",
+    hint: "Когда заказ прибудет, отметьте этап «Получено» — после этого можно оставить отзыв.",
+    stepIndex: 1,
+  },
+  received: {
+    label: "Получено",
+    tone: "emerald",
+    description:
+      "Заказ доставлен и получен. Спасибо, что выбрали «Гектор»!",
+    hint: "Поделитесь впечатлением о заказе — поставьте оценку и напишите отзыв в блоке ниже.",
+    stepIndex: 2,
   },
 };
 
@@ -208,7 +263,7 @@ export const DEMO_STATES: DemoState[] = [
     showOffers: true,
     showInvoice: true,
     excludePending: true,
-    hint: "Оплата получена, заказ передан на отгрузку. Финальный итог — 131 786 ₽.",
+    hint: "Оплата получена, заказ передан в доставку. Выберите этап доставки: отправка, в пути или получено.",
   },
 ];
 
