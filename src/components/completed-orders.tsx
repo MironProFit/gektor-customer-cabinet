@@ -227,7 +227,7 @@ export default function CompletedOrders({
     <section
       data-order-history="true"
       aria-labelledby="history-title"
-      className="relative z-20 min-w-0"
+      className="relative min-w-0"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>

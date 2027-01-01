@@ -1,6 +1,7 @@
 import { ShieldCheck } from "lucide-react";
 import { ORDER } from "@/lib/order-data";
 import ThemeToggle from "@/components/ThemeToggle";
+import RequisitesMenu from "@/components/requisites-menu";
 
 export default function PortalHeader() {
   return (
@@ -35,14 +36,11 @@ export default function PortalHeader() {
             Учебный прототип
           </span>
           <ThemeToggle />
-          <div className="flex items-center gap-2.5 rounded-full border border-line bg-paper py-1 pl-1 pr-2 sm:pr-3">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-ink text-[11px] font-extrabold text-canvas">
-              УП
-            </span>
-            <span className="hidden max-w-[170px] truncate text-xs font-bold text-ink sm:block">
-              {ORDER.payer.name}
-            </span>
-          </div>
+          <RequisitesMenu
+            payer={ORDER.payer}
+            orderNumber={ORDER.number}
+            invoice={ORDER.invoice}
+          />
         </div>
       </div>
     </header>

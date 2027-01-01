@@ -10,7 +10,6 @@ import OrderItems from "@/components/order-items";
 import PaymentCard from "@/components/payment-card";
 import DeliveryCard from "@/components/delivery-card";
 import ReviewModal, { type ReviewData } from "@/components/review-modal";
-import RequisitesCard from "@/components/requisites-card";
 import StatusHelpModal from "@/components/status-help-modal";
 import CompletedOrders from "@/components/completed-orders";
 import {
@@ -337,10 +336,6 @@ export default function HomePage() {
                 <DeliveryCard status={activeDelivery} mode={shipmentMode} />
               </div>
             )}
-
-            <div className="order-4 min-w-0 lg:order-none">
-              <RequisitesCard payer={ORDER.payer} />
-            </div>
           </div>
 
           {isCompletedOrder ? (
