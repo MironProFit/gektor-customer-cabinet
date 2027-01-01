@@ -1,12 +1,20 @@
-export type ProcessingStatus = "received" | "processing" | "action_required";
+export type ProcessingStatus =
+  | "received"
+  | "processing"
+  | "action_required"
+  | "offer_ready"
+  | "closed";
 
-export type PaymentStatus = "unpaid" | "paid";
+export type PaymentStatus = "not_invoiced" | "unpaid" | "paid";
 
 export type DemoStateId =
   | "received"
   | "processing"
   | "action_required"
+  | "offer_ready"
   | "paid";
+
+export type DemoStateGroup = "processing" | "payment";
 
 export type StatusTone = "sky" | "emerald" | "amber" | "rose" | "slate";
 
@@ -19,6 +27,7 @@ export interface ProcessingMeta {
   stepIndex: number;
   actionRequired: boolean;
   actionLabel?: string;
+  actionExcludeLabel?: string;
   actionHint?: string;
 }
 
@@ -36,11 +45,11 @@ export const PROCESSING_STEPS = [
   {
     key: "offer_ready",
     label: "Предложение готово",
-    caption: "Состав и счёт",
+    caption: "Финальный состав и счёт",
   },
   {
     key: "closed",
-    label: "Заявка закрыта",
+    label: "Заказ выполнен",
     caption: "Оплата и отгрузка",
   },
 ] as const;
@@ -52,7 +61,7 @@ export const PROCESSING_META: Record<ProcessingStatus, ProcessingMeta> = {
     eyebrow: "Первый этап",
     description:
       "Заявка зарегистрирована и передана менеджеру. Мы проверяем список позиций и готовим его к подбору у поставщиков.",
-    next: "Начнём подбирать товары и сообщим, когда появится предложение с ценами и сроками.",
+    next: "Начнём подбирать товары. Пока итог не рассчитан, счёт не сформирован и оплата недоступна.",
     stepIndex: 0,
     actionRequired: false,
   },
@@ -61,8 +70,8 @@ export const PROCESSING_META: Record<ProcessingStatus, ProcessingMeta> = {
     tone: "emerald",
     eyebrow: "Идёт обработка",
     description:
-      "Менеджер проверяет позиции и подбирает товары поставщиков. 9 из 10 позиций уже подобраны — осталось закрыть последнюю.",
-    next: "Когда все позиции будут подобраны, зафиксируем цены и сроки и сформируем финальное предложение.",
+      "Менеджер проверяет позиции и подбирает товары поставщиков. 9 из 10 позиций уже подобраны — по последней пока нет цены.",
+    next: "Пока по позиции №10 нет предложения, сумма 131 786 ₽ предварительная. Оплата откроется после завершения подбора.",
     stepIndex: 1,
     actionRequired: false,
   },
@@ -71,13 +80,34 @@ export const PROCESSING_META: Record<ProcessingStatus, ProcessingMeta> = {
     tone: "amber",
     eyebrow: "Нужно ваше действие",
     description:
-      "По позиции №10 «Тройник DN160/110 45°» нужен ответ покупателя, чтобы завершить подбор. Остальные 9 позиций уже подобраны.",
-    next: "После вашего подтверждения менеджер завершит подбор и обновит предложение и счёт.",
+      "По позиции №10 «Тройник DN160/110 45°» нет предложения поставщика. Подтвердите её актуальность или исключите из заказа.",
+    next: "После подтверждения менеджер продолжит подбор. Если исключить позицию, 9 оставшихся позиций и сумма 131 786 ₽ станут финальными.",
     stepIndex: 1,
     actionRequired: true,
     actionLabel: "Подтвердить актуальность",
+    actionExcludeLabel: "Исключить позицию №10",
     actionHint:
-      "Подтвердите, что позиция №10 всё ещё актуальна — менеджер продолжит подбор без задержки.",
+      "Выберите, что делать с позицией №10. Пока она не закрыта, оплата недоступна.",
+  },
+  offer_ready: {
+    label: "Предложение готово",
+    tone: "emerald",
+    eyebrow: "Можно оплачивать",
+    description:
+      "Позиция №10 исключена покупателем. В заказе 9 подобранных позиций, итог 131 786 ₽ зафиксирован и входит в финальный счёт.",
+    next: "Проверьте состав заказа и оплатите счёт. После оплаты заказ перейдёт к отгрузке.",
+    stepIndex: 2,
+    actionRequired: false,
+  },
+  closed: {
+    label: "Заказ выполнен",
+    tone: "emerald",
+    eyebrow: "Оплата получена",
+    description:
+      "Оплата по счёту получена, заказ передан на отгрузку. В заказе 9 позиций, позиция №10 исключена покупателем.",
+    next: "Мы сообщим, когда заказ будет отгружен. Состав заказа и учебный счёт остаются доступны в кабинете.",
+    stepIndex: 3,
+    actionRequired: false,
   },
 };
 
@@ -89,29 +119,38 @@ export interface PaymentMeta {
 }
 
 export const PAYMENT_META: Record<PaymentStatus, PaymentMeta> = {
+  not_invoiced: {
+    label: "Счёт не выставлен",
+    shortLabel: "Не выставлен",
+    tone: "slate",
+    description:
+      "Финальный счёт ещё не сформирован. Пока идёт подбор, оплата недоступна — можно скачать только предварительный расчёт.",
+  },
   unpaid: {
     label: "Не оплачен",
     shortLabel: "Не оплачен",
     tone: "amber",
     description:
-      "Учебный счёт DEMO-853933 сформирован и доступен для скачивания. Оплата — отдельный от обработки заявки процесс: в прототипе реальный платёж не проводится.",
+      "Финальное предложение готово. Счёт DEMO-853933 можно оплатить — в прототипе оплата демонстрационная.",
   },
   paid: {
     label: "Оплачен",
     shortLabel: "Оплачен",
     tone: "emerald",
     description:
-      "Оплата по счёту отмечена. Статус оплаты отображается отдельно от этапа обработки заявки — подбор товаров при этом идёт своим сценарием.",
+      "Оплата по счёту отмечена. Заказ передан на отгрузку.",
   },
 };
 
 export interface DemoState {
   id: DemoStateId;
   label: string;
+  group: DemoStateGroup;
   processing: ProcessingStatus;
   payment: PaymentStatus;
   showOffers: boolean;
   showInvoice: boolean;
+  excludePending: boolean;
   hint: string;
 }
 
@@ -119,38 +158,57 @@ export const DEMO_STATES: DemoState[] = [
   {
     id: "received",
     label: "Заявка получена",
+    group: "processing",
     processing: "received",
-    payment: "unpaid",
+    payment: "not_invoiced",
     showOffers: false,
     showInvoice: false,
-    hint: "Начальный этап: заявка в системе, подбор ещё не начат.",
+    excludePending: false,
+    hint: "Начальный этап: менеджер проверяет состав заявки. Итог не рассчитан, оплата недоступна.",
   },
   {
     id: "processing",
     label: "Подбираем товары",
+    group: "processing",
     processing: "processing",
-    payment: "unpaid",
+    payment: "not_invoiced",
     showOffers: true,
     showInvoice: true,
-    hint: "Рабочий сценарий учебной заявки: 9 из 10 позиций подобраны, одна ожидает.",
+    excludePending: false,
+    hint: "9 из 10 позиций подобраны. Доступен предварительный расчёт; оплата откроется после завершения подбора.",
   },
   {
     id: "action_required",
     label: "Нужно уточнение",
+    group: "processing",
     processing: "action_required",
+    payment: "not_invoiced",
+    showOffers: true,
+    showInvoice: true,
+    excludePending: false,
+    hint: "По позиции №10 нужно решение покупателя: подтвердить актуальность или исключить её.",
+  },
+  {
+    id: "offer_ready",
+    label: "Предложение готово",
+    group: "processing",
+    processing: "offer_ready",
     payment: "unpaid",
     showOffers: true,
     showInvoice: true,
-    hint: "Ветка с действием покупателя: по позиции №10 нужно подтверждение.",
+    excludePending: true,
+    hint: "Позиция №10 исключена. 9 позиций и итог 131 786 ₽ зафиксированы — счёт готов к оплате.",
   },
   {
     id: "paid",
     label: "Оплата получена",
-    processing: "processing",
+    group: "payment",
+    processing: "closed",
     payment: "paid",
     showOffers: true,
     showInvoice: true,
-    hint: "Показывает, что оплата меняется отдельно от этапа обработки заявки.",
+    excludePending: true,
+    hint: "Оплата получена, заказ передан на отгрузку. Финальный итог — 131 786 ₽.",
   },
 ];
 

@@ -23,6 +23,7 @@ interface OrderItemsProps {
   items: OrderItem[];
   showOffers: boolean;
   pendingAttention?: boolean;
+  excludedNote?: string;
 }
 
 type FilterKey = "all" | "matched" | "pending";
@@ -141,6 +142,7 @@ export default function OrderItems({
   items,
   showOffers,
   pendingAttention = false,
+  excludedNote,
 }: OrderItemsProps) {
   const [filter, setFilter] = useState<FilterKey>("all");
   const [query, setQuery] = useState("");
@@ -181,6 +183,14 @@ export default function OrderItems({
     setFilter("all");
     setQuery("");
   };
+
+  const footerNote = showOffers
+    ? pendingCount > 0
+      ? `Итог рассчитан по ${matchedCount} подобранным позициям. Позиция №10 «Тройник DN160/110 45°» ожидает подбора, не считается бесплатной и не входит в сумму — после её подбора итог может измениться.`
+      : excludedNote
+        ? `${excludedNote} Итог рассчитан по ${items.length} подобранным позициям и зафиксирован.`
+        : `Итог рассчитан по ${items.length} подобранным позициям.`
+    : "Пока идёт первичная проверка, цены не рассчитаны. После начала подбора для каждой позиции появится товар поставщика со стоимостью и сроком отгрузки.";
 
   return (
     <section
@@ -485,15 +495,15 @@ export default function OrderItems({
         <div className="flex max-w-[640px] items-start gap-2.5">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
           <p className="text-[11px] leading-relaxed text-muted">
-            {showOffers
-              ? "Итог рассчитан по 9 подобранным позициям. Позиция №10 «Тройник DN160/110 45°» ожидает подбора, не считается бесплатной и не входит в сумму — после её подбора итог может измениться."
-              : "Пока идёт первичная проверка, цены не рассчитаны. После начала подбора для каждой позиции появится товар поставщика со стоимостью и сроком отгрузки."}
+            {footerNote}
           </p>
         </div>
         {showOffers && (
           <div className="shrink-0 border-t border-line pt-3 text-left sm:border-t-0 sm:pt-0 sm:text-right">
             <div className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-muted">
-              Предварительный итог · 9 позиций
+              {pendingCount > 0
+                ? `Предварительный итог · ${matchedCount} позиций`
+                : `Финальный итог · ${items.length} позиций`}
             </div>
             <div className="mt-1 text-xl font-extrabold tracking-[-0.04em] tabular-nums text-ink sm:text-2xl">
               {formatMoney(total)}

@@ -23,6 +23,7 @@ export default function SummaryCard({
   invoice,
 }: SummaryCardProps) {
   const progress = Math.round((matchedCount / Math.max(totalCount, 1)) * 100);
+  const isPreliminary = showOffers && pendingCount > 0;
 
   return (
     <section
@@ -52,10 +53,10 @@ export default function SummaryCard({
                 : "border-line bg-surface-chip text-muted"
           }`}
         >
-          {showOffers && pendingCount > 0
+          {isPreliminary
             ? "Предварительный"
             : showOffers
-              ? "Итог"
+              ? "Финальный"
               : "Ожидает подбора"}
         </span>
       </div>
@@ -94,7 +95,7 @@ export default function SummaryCard({
         <div className="mt-4 flex gap-2.5 rounded-2xl border border-brand-line bg-brand-soft p-3.5">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
           <p className="text-[11px] leading-relaxed text-brand-ink">
-            Все позиции подобраны, стоимость зафиксирована.
+            Все позиции закрыты, стоимость зафиксирована.
           </p>
         </div>
       ) : (
@@ -138,10 +139,14 @@ export default function SummaryCard({
                 </span>
                 <span>
                   <span className="block text-xs font-extrabold">
-                    Скачать счёт PDF
+                    {isPreliminary
+                      ? "Скачать предварительный расчёт"
+                      : "Скачать счёт PDF"}
                   </span>
                   <span className="mt-0.5 block text-[10px] font-medium text-white/75">
-                    Учебный счёт · не для оплаты
+                    {isPreliminary
+                      ? "Предварительный расчёт · не для оплаты"
+                      : "Учебный счёт · демо-оплата"}
                   </span>
                 </span>
               </span>
@@ -150,7 +155,9 @@ export default function SummaryCard({
               </span>
             </a>
             <p className="mt-2.5 text-[10px] leading-relaxed text-muted">
-              {invoice.note}
+              {isPreliminary
+                ? "Документ предварительный: позиция №10 в него не входит. Финальный счёт появится после завершения подбора."
+                : invoice.note}
             </p>
           </>
         ) : (

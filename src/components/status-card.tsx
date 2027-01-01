@@ -20,6 +20,7 @@ import { StatusPill, TONE_STYLES } from "@/components/status-pill";
 interface StatusCardProps {
   status: ProcessingStatus;
   onConfirm?: () => void;
+  onExclude?: () => void;
 }
 
 function StepIcon({
@@ -61,7 +62,11 @@ function StepIcon({
   );
 }
 
-export default function StatusCard({ status, onConfirm }: StatusCardProps) {
+export default function StatusCard({
+  status,
+  onConfirm,
+  onExclude,
+}: StatusCardProps) {
   const meta = PROCESSING_META[status];
   const tone = TONE_STYLES[meta.tone];
   const current = meta.stepIndex;
@@ -141,14 +146,25 @@ export default function StatusCard({ status, onConfirm }: StatusCardProps) {
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={onConfirm}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-amber-solid px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-amber-solid-hover active:scale-[0.99]"
-              >
-                {meta.actionLabel}
-                <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
-              </button>
+              <div className="flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={onConfirm}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-amber-solid px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-amber-solid-hover active:scale-[0.99]"
+                >
+                  {meta.actionLabel}
+                  <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+                </button>
+                {meta.actionExcludeLabel && onExclude && (
+                  <button
+                    type="button"
+                    onClick={onExclude}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-amber-line bg-paper px-4 py-2.5 text-xs font-extrabold text-amber-ink transition hover:bg-amber-soft active:scale-[0.99]"
+                  >
+                    {meta.actionExcludeLabel}
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
             <div className="flex items-center gap-3 rounded-2xl border border-brand-line bg-brand-soft px-4 py-3 text-[12px] font-semibold text-brand">

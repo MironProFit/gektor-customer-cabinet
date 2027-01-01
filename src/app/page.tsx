@@ -26,13 +26,18 @@ export default function HomePage() {
   const demo = getDemoState(demoStateId);
   const processingMeta = PROCESSING_META[demo.processing];
 
+  const activeItems = demo.excludePending
+    ? ORDER.items.filter((item) => Boolean(item.offer))
+    : ORDER.items;
+  const totalCount = activeItems.length;
   const matchedCount = demo.showOffers
-    ? ORDER.items.filter((item) => Boolean(item.offer)).length
+    ? activeItems.filter((item) => Boolean(item.offer)).length
     : 0;
   const pendingCount = demo.showOffers
-    ? ORDER.items.filter((item) => !item.offer).length
-    : ORDER.items.length;
-  const totalAmount = itemsTotal(ORDER.items);
+    ? activeItems.filter((item) => !item.offer).length
+    : activeItems.length;
+  const totalAmount = itemsTotal(activeItems);
+  const isPreliminary = demo.showOffers && pendingCount > 0;
 
   useEffect(() => {
     if (!notice) return;
@@ -50,6 +55,18 @@ export default function HomePage() {
     setNotice(
       "Подтверждение получено. Менеджер продолжает подбор позиции №10.",
     );
+  }, []);
+
+  const handleExcludePending = useCallback(() => {
+    setDemoStateId("offer_ready");
+    setNotice(
+      "Позиция №10 исключена. Итог 131 786 ₽ зафиксирован — счёт готов к оплате.",
+    );
+  }, []);
+
+  const handlePay = useCallback(() => {
+    setDemoStateId("paid");
+    setNotice("Оплата получена. Заказ передан на отгрузку.");
   }, []);
 
   return (
@@ -86,11 +103,19 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-2 text-[11px] font-bold text-ink-soft">
               <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-              {ORDER.totalCount} позиций
+              {totalCount} позиций
             </div>
             <div className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-2 text-[11px] font-bold text-ink-soft">
-              <span className="h-1.5 w-1.5 rounded-full bg-amber" />
-              {demo.showInvoice ? ORDER.invoice.number : "Счёт не сформирован"}
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  isPreliminary ? "bg-amber" : "bg-brand"
+                }`}
+              />
+              {demo.showInvoice
+                ? `${ORDER.invoice.number}${
+                    isPreliminary ? " · предварительный" : " · финальный"
+                  }`
+                : "Счёт не сформирован"}
             </div>
             {demo.showInvoice && (
               <a
@@ -99,7 +124,9 @@ export default function HomePage() {
                 className="inline-flex items-center gap-2 rounded-full bg-paper px-3.5 py-2 text-[11px] font-extrabold text-ink shadow-sm ring-1 ring-line transition hover:bg-surface-hover hover:ring-line-strong"
               >
                 <Download className="h-3.5 w-3.5 text-brand" />
-                Скачать счёт PDF
+                {isPreliminary
+                  ? "Скачать предварительный расчёт"
+                  : "Скачать счёт PDF"}
               </a>
             )}
           </div>
@@ -110,6 +137,7 @@ export default function HomePage() {
             <StatusCard
               status={demo.processing}
               onConfirm={handleConfirmPending}
+              onExclude={handleExcludePending}
             />
           </div>
 
@@ -119,7 +147,7 @@ export default function HomePage() {
               showInvoice={demo.showInvoice}
               totalAmount={totalAmount}
               matchedCount={matchedCount}
-              totalCount={ORDER.totalCount}
+              totalCount={totalCount}
               pendingCount={pendingCount}
               invoice={ORDER.invoice}
             />
@@ -127,14 +155,22 @@ export default function HomePage() {
 
           <div className="min-w-0 lg:col-start-1 lg:row-start-2">
             <OrderItems
-              items={ORDER.items}
+              items={activeItems}
               showOffers={demo.showOffers}
               pendingAttention={demo.processing === "action_required"}
+              excludedNote={
+                demo.excludePending
+                  ? "Позиция №10 «Тройник DN160/110 45°» исключена покупателем и не входит в заказ."
+                  : undefined
+              }
             />
           </div>
 
           <div className="flex min-w-0 flex-col gap-5 lg:col-start-2 lg:row-start-2 lg:gap-6">
-            <PaymentCard status={demo.payment} />
+            <PaymentCard
+              status={demo.payment}
+              onPay={demo.payment === "unpaid" ? handlePay : undefined}
+            />
             <RequisitesCard payer={ORDER.payer} />
             <HowItWorksCard />
           </div>
@@ -145,8 +181,8 @@ export default function HomePage() {
         <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-1.5 px-4 py-5 text-[11px] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <span>Гектор · Кабинет покупателя · Прототип</span>
           <span>
-            Учебный счёт не предназначен для оплаты. Данные и документы
-            вымышлены.
+            Демонстрация оплаты в прототипе. Учебный счёт не является реальным
+            платёжным документом, данные и документы вымышлены.
           </span>
         </div>
       </footer>
