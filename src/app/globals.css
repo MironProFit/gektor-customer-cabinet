@@ -1,26 +1,120 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --color-canvas: #f4f5f1;
+  --color-paper: #ffffff;
+  --color-ink: #14231e;
+  --color-ink-soft: #34433d;
+  --color-muted: #6b7771;
+  --color-line: #e2e7df;
+  --color-line-strong: #cfd8ce;
+  --color-brand: #0e6f5c;
+  --color-brand-dark: #0a4f42;
+  --color-brand-soft: #e7f4ee;
+  --color-amber: #a96516;
+  --color-amber-soft: #fdf4e5;
+  --color-amber-line: #ecd3a8;
+  --color-sky: #2563a6;
+  --color-sky-soft: #edf5fd;
+  --color-rose: #b23a5b;
+
+  --shadow-card: 0 1px 2px rgba(17, 35, 28, 0.04), 0 12px 32px -18px rgba(17, 35, 28, 0.22);
+  --shadow-lift: 0 2px 4px rgba(17, 35, 28, 0.05), 0 24px 48px -24px rgba(17, 35, 28, 0.3);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--color-canvas);
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 12% -5%, rgba(14, 111, 92, 0.08), transparent 34rem),
+    radial-gradient(circle at 95% 0%, rgba(219, 184, 112, 0.12), transparent 30rem),
+    var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(14, 111, 92, 0.2);
+  color: var(--color-ink);
+}
+
+button,
+select,
+input {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes soft-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(14, 111, 92, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(14, 111, 92, 0);
+  }
+}
+
+.animate-rise {
+  animation: rise-in 0.38s cubic-bezier(0.22, 0.75, 0.3, 1) both;
+}
+
+.status-dot-live {
+  animation: soft-pulse 2.2s ease-in-out infinite;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,103 +1,165 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useCallback, useEffect, useState } from "react";
+import { ChevronRight, Download, FlaskConical } from "lucide-react";
+import PortalHeader from "@/components/portal-header";
+import DemoBar from "@/components/demo-bar";
+import StatusCard from "@/components/status-card";
+import SummaryCard from "@/components/summary-card";
+import OrderItems from "@/components/order-items";
+import PaymentCard from "@/components/payment-card";
+import RequisitesCard from "@/components/requisites-card";
+import HowItWorksCard from "@/components/how-it-works-card";
+import { ORDER, itemsTotal } from "@/lib/order-data";
+import {
+  DEFAULT_DEMO_STATE,
+  getDemoState,
+  PROCESSING_META,
+  type DemoStateId,
+} from "@/lib/order-status";
+
+export default function HomePage() {
+  const [demoStateId, setDemoStateId] =
+    useState<DemoStateId>(DEFAULT_DEMO_STATE);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const demo = getDemoState(demoStateId);
+  const processingMeta = PROCESSING_META[demo.processing];
+
+  const matchedCount = demo.showOffers
+    ? ORDER.items.filter((item) => Boolean(item.offer)).length
+    : 0;
+  const pendingCount = demo.showOffers
+    ? ORDER.items.filter((item) => !item.offer).length
+    : ORDER.items.length;
+  const totalAmount = itemsTotal(ORDER.items);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(null), 3400);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  const handleDemoChange = useCallback((next: DemoStateId) => {
+    setDemoStateId(next);
+    setNotice(null);
+  }, []);
+
+  const handleConfirmPending = useCallback(() => {
+    setDemoStateId("processing");
+    setNotice(
+      "Подтверждение получено. Менеджер продолжает подбор позиции №10.",
+    );
+  }, []);
+
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm/6 text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-[family-name:var(--font-geist-mono)] font-semibold">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <div className="flex min-h-screen flex-col">
+      <PortalHeader />
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-14 pt-5 sm:px-6 lg:px-8">
+        <DemoBar value={demoStateId} onChange={handleDemoChange} />
+
+        <div className="mt-5 flex flex-col gap-4 sm:mt-6 xl:flex-row xl:items-end xl:justify-between">
+          <div className="min-w-0">
+            <nav
+              aria-label="Навигация по разделу"
+              className="flex items-center gap-1.5 text-[11px] font-semibold text-muted"
+            >
+              <span>Заявки</span>
+              <ChevronRight className="h-3 w-3" />
+              <span className="text-ink-soft">№ {ORDER.number}</span>
+            </nav>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
+              <h1 className="text-[28px] font-extrabold leading-none tracking-[-0.045em] text-ink sm:text-[34px]">
+                Заявка № {ORDER.number}
+              </h1>
+              <span className="inline-flex items-center gap-1 rounded-full border border-line bg-paper px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.1em] text-muted">
+                <FlaskConical className="h-3 w-3 text-amber" />
+                Учебные данные
+              </span>
+            </div>
+            <p className="mt-2 max-w-[680px] text-[13px] leading-relaxed text-muted sm:text-sm">
+              {processingMeta.description}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-2 text-[11px] font-bold text-ink-soft">
+              <span className="h-1.5 w-1.5 rounded-full bg-brand" />
+              {ORDER.totalCount} позиций
+            </div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-2 text-[11px] font-bold text-ink-soft">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber" />
+              {demo.showInvoice ? ORDER.invoice.number : "Счёт не сформирован"}
+            </div>
+            {demo.showInvoice && (
+              <a
+                href={ORDER.invoice.url}
+                download={ORDER.invoice.filename}
+                className="inline-flex items-center gap-2 rounded-full bg-paper px-3.5 py-2 text-[11px] font-extrabold text-ink shadow-sm ring-1 ring-line transition hover:bg-[#f8faf7] hover:ring-line-strong"
+              >
+                <Download className="h-3.5 w-3.5 text-brand" />
+                Скачать счёт PDF
+              </a>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+          <div className="min-w-0 animate-rise lg:col-start-1 lg:row-start-1">
+            <StatusCard
+              status={demo.processing}
+              onConfirm={handleConfirmPending}
             />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+          </div>
+
+          <div className="relative z-10 min-w-0 lg:col-start-2 lg:row-start-1">
+            <SummaryCard
+              showOffers={demo.showOffers}
+              showInvoice={demo.showInvoice}
+              totalAmount={totalAmount}
+              matchedCount={matchedCount}
+              totalCount={ORDER.totalCount}
+              pendingCount={pendingCount}
+              invoice={ORDER.invoice}
+            />
+          </div>
+
+          <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+            <OrderItems
+              items={ORDER.items}
+              showOffers={demo.showOffers}
+              pendingAttention={demo.processing === "action_required"}
+            />
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-5 lg:col-start-2 lg:row-start-2 lg:gap-6">
+            <PaymentCard status={demo.payment} />
+            <RequisitesCard payer={ORDER.payer} />
+            <HowItWorksCard />
+          </div>
         </div>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+
+      <footer className="border-t border-line/80 bg-[#f0f2ed]/70">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-1.5 px-4 py-5 text-[11px] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <span>Гектор · Кабинет покупателя · Прототип</span>
+          <span>
+            Учебный счёт не предназначен для оплаты. Данные и документы
+            вымышлены.
+          </span>
+        </div>
       </footer>
+
+      {notice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 left-1/2 z-50 max-w-[calc(100vw-2rem)] -translate-x-1/2 animate-rise rounded-2xl bg-ink px-4 py-3 text-xs font-semibold text-white shadow-lift"
+        >
+          {notice}
+        </div>
+      )}
     </div>
   );
 }
