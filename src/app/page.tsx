@@ -10,7 +10,7 @@ import OrderItems from "@/components/order-items";
 import PaymentCard from "@/components/payment-card";
 import RequisitesCard from "@/components/requisites-card";
 import HowItWorksCard from "@/components/how-it-works-card";
-import { ORDER, itemsTotal } from "@/lib/order-data";
+import { ORDER, assetPath, itemsTotal } from "@/lib/order-data";
 import {
   DEFAULT_DEMO_STATE,
   getDemoState,
@@ -94,7 +94,7 @@ export default function HomePage() {
             </div>
             {demo.showInvoice && (
               <a
-                href={ORDER.invoice.url}
+                href={assetPath(ORDER.invoice.url)}
                 download={ORDER.invoice.filename}
                 className="inline-flex items-center gap-2 rounded-full bg-paper px-3.5 py-2 text-[11px] font-extrabold text-ink shadow-sm ring-1 ring-line transition hover:bg-[#f8faf7] hover:ring-line-strong"
               >

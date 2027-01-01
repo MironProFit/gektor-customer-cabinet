@@ -8,7 +8,7 @@
 
 ## Ссылки
 
-- Демо на хостинге: `<DEMO_URL>` — добавить HTTPS-ссылку после публикации.
+- Демо на хостинге: https://mironprofit.github.io/gektor-customer-cabinet/
 - Исходный код на GitHub: https://github.com/MironProFit/gektor-customer-cabinet
 
 ## Стек и почему он выбран
@@ -121,36 +121,48 @@ npx eslint src --max-warnings=0
 предварительный итог 131 786 ₽. В состоянии «Заявка получена» счёт ещё не
 сформирован — кнопка заблокирована и объясняет, когда документ появится.
 
-## Публикация (Vercel)
+## Публикация (GitHub Pages)
 
-Проект не требует переменных окружения и внешних сервисов.
+Демо опубликовано на GitHub Pages:
+https://mironprofit.github.io/gektor-customer-cabinet/
 
-1. Войти в GitHub CLI и создать публичный репозиторий:
+Проект собирается в статический экспорт Next.js (`output: "export"`), поэтому
+для хостинга не нужны сервер Node.js и бэкенд. Готовая статика лежит в ветке
+`gh-pages`, а GitHub Pages раздаёт её как публичный HTTPS-сайт.
 
-   ```bash
-   gh auth login
-   git add .
-   git commit -m "feat: customer order cabinet prototype"
-   gh repo create gektor-customer-cabinet --public --source=. --remote=origin --push
+Воспроизводимые шаги для нового репозитория:
+
+1. Установить зависимости и собрать статический экспорт с basePath проекта:
+
+   ```powershell
+   pnpm install
+   $env:NEXT_PUBLIC_BASE_PATH='/gektor-customer-cabinet'
+   pnpm build
    ```
 
-2. Опубликовать на Vercel (нужен бесплатный аккаунт Vercel):
+   Если репозиторий называется иначе, укажите свой basePath. Для локальной
+   разработки (`pnpm dev`) переменная не нужна — сайт работает в корне.
 
-   ```bash
-   pnpm dlx vercel@latest login
-   pnpm dlx vercel@latest
-   pnpm dlx vercel@latest --prod
+2. Опубликовать содержимое `out/` в ветку `gh-pages`:
+
+   ```powershell
+   pnpm dlx gh-pages -d out -b gh-pages --dotfiles
    ```
 
-   Либо импортировать репозиторий в панели Vercel: Framework Preset — Next.js,
-   Build Command — `pnpm build`, Output — `.next`, Install Command — `pnpm install`.
+   В сборке есть `.nojekyll` (копируется из `public/`), чтобы GitHub Pages не
+   игнорировал папку `_next`.
 
-3. Полученную HTTPS-ссылку вида `https://<project>.vercel.app` вписать в
-   раздел «Ссылки» этого README и приложить к ответу проверяющему. Доступ
-   должен быть публичным, без входа в аккаунт.
+3. Включить GitHub Pages: **Settings → Pages → Build and deployment → Source:
+   Deploy from a branch**, ветка `gh-pages`, папка `/ (root)`. Через CLI:
+   `gh api --method PUT repos/<owner>/<repo>/pages -f build_type=legacy -F "source[branch]=gh-pages" -F "source[path]=/"`.
 
-Альтернативный вариант для VPS: `pnpm build && pnpm start -- -p 3000` за
-обратным прокси с HTTPS (Caddy/Nginx) или в Docker-контейнере Node 20.
+4. Открыть https://mironprofit.github.io/gektor-customer-cabinet/ и проверить
+   страницу и скачивание счёта. Доступ публичный, без входа в аккаунт.
+
+Альтернатива — Vercel: импортировать репозиторий в панели Vercel, Framework
+Preset **Next.js**, Build Command `pnpm build`, Install Command `pnpm install`.
+Переменная `NEXT_PUBLIC_BASE_PATH` не задаётся — сайт будет работать в корне
+домена.
 
 ## Предложение по серверной части (не входит в прототип)
 

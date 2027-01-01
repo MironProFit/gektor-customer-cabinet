@@ -1,7 +1,7 @@
 "use client";
 
 import { Download, FileText, Info, Lock } from "lucide-react";
-import { formatMoney, type InvoiceInfo } from "@/lib/order-data";
+import { assetPath, formatMoney, type InvoiceInfo } from "@/lib/order-data";
 
 interface SummaryCardProps {
   showOffers: boolean;
@@ -128,7 +128,7 @@ export default function SummaryCard({
         {showInvoice ? (
           <>
             <a
-              href={invoice.url}
+              href={assetPath(invoice.url)}
               download={invoice.filename}
               className="group flex w-full items-center justify-between gap-3 rounded-2xl bg-brand px-4 py-3.5 text-left text-white shadow-[0_14px_28px_-18px_rgba(14,111,92,0.9)] transition hover:bg-brand-dark active:scale-[0.99]"
             >

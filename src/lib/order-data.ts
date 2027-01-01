@@ -1,5 +1,12 @@
 import rawOrder from "@/data/order.json";
 
+export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+export function assetPath(path: string): string {
+  if (!path.startsWith("/")) return path;
+  return `${BASE_PATH}${path}`;
+}
+
 export type ItemGroup = "pipe" | "fitting" | "coupling" | "cap" | "valve";
 
 export interface SupplierOffer {
