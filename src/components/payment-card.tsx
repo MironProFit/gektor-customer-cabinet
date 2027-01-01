@@ -43,7 +43,7 @@ export default function PaymentCard({ status }: PaymentCardProps) {
         {meta.description}
       </p>
 
-      <div className="mt-4 flex gap-2.5 rounded-2xl border border-line bg-[#f8faf7] p-3.5">
+      <div className="mt-4 flex gap-2.5 rounded-2xl border border-line bg-surface-muted p-3.5">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
         <p className="text-[11px] leading-relaxed text-muted">
           Оплата и обработка заявки — разные процессы. Изменение статуса оплаты

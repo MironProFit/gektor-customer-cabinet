@@ -96,7 +96,7 @@ export default function HomePage() {
               <a
                 href={assetPath(ORDER.invoice.url)}
                 download={ORDER.invoice.filename}
-                className="inline-flex items-center gap-2 rounded-full bg-paper px-3.5 py-2 text-[11px] font-extrabold text-ink shadow-sm ring-1 ring-line transition hover:bg-[#f8faf7] hover:ring-line-strong"
+                className="inline-flex items-center gap-2 rounded-full bg-paper px-3.5 py-2 text-[11px] font-extrabold text-ink shadow-sm ring-1 ring-line transition hover:bg-surface-hover hover:ring-line-strong"
               >
                 <Download className="h-3.5 w-3.5 text-brand" />
                 Скачать счёт PDF
@@ -141,7 +141,7 @@ export default function HomePage() {
         </div>
       </main>
 
-      <footer className="border-t border-line/80 bg-[#f0f2ed]/70">
+      <footer className="border-t border-line/80 bg-footer/70">
         <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-1.5 px-4 py-5 text-[11px] text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <span>Гектор · Кабинет покупателя · Прототип</span>
           <span>
@@ -155,7 +155,7 @@ export default function HomePage() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 left-1/2 z-50 max-w-[calc(100vw-2rem)] -translate-x-1/2 animate-rise rounded-2xl bg-ink px-4 py-3 text-xs font-semibold text-white shadow-lift"
+          className="fixed bottom-5 left-1/2 z-50 max-w-[calc(100vw-2rem)] -translate-x-1/2 animate-rise rounded-2xl bg-ink px-4 py-3 text-xs font-semibold text-canvas shadow-lift"
         >
           {notice}
         </div>

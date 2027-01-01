@@ -18,7 +18,7 @@ export default function DemoBar({ value, onChange }: DemoBarProps) {
   return (
     <section
       aria-label="Демонстрация состояний прототипа"
-      className="rounded-[22px] border border-[#dbe3da] bg-paper/85 px-3 py-3 shadow-card backdrop-blur sm:px-4"
+      className="rounded-[22px] border border-surface-demo bg-paper/85 px-3 py-3 shadow-card backdrop-blur sm:px-4"
     >
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div className="flex items-start gap-2.5">
@@ -46,8 +46,8 @@ export default function DemoBar({ value, onChange }: DemoBarProps) {
                 aria-pressed={selected}
                 className={`rounded-full border px-2.5 py-2 text-[11px] font-bold leading-tight transition sm:shrink-0 sm:px-3 sm:py-1.5 sm:text-xs ${
                   selected
-                    ? "border-brand bg-brand text-white shadow-[0_6px_16px_-8px_rgba(14,111,92,0.8)]"
-                    : "border-line bg-paper text-ink-soft hover:border-[#c6d4c9] hover:bg-[#f8faf7]"
+                    ? "border-brand-solid bg-brand-solid text-white shadow-[0_6px_16px_-8px_rgba(14,111,92,0.8)]"
+                    : "border-line bg-paper text-ink-soft hover:border-line-strong hover:bg-surface-hover"
                 }`}
               >
                 {state.label}

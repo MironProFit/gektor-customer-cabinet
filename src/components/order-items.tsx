@@ -50,7 +50,7 @@ function OfferBlock({
 }) {
   if (item.offer && showOffers) {
     return (
-      <div className="mt-2.5 rounded-2xl border border-[#dce9e1] bg-[#f7faf8] px-3 py-2.5">
+      <div className="mt-2.5 rounded-2xl border border-brand-line bg-surface-muted px-3 py-2.5">
         <div className="flex items-center gap-1.5 text-[9px] font-extrabold uppercase tracking-[0.13em] text-brand">
           <ArrowRight className="h-3 w-3 rotate-90" />
           Товар поставщика
@@ -82,14 +82,14 @@ function OfferBlock({
       className={`mt-2.5 flex gap-2.5 rounded-2xl border border-dashed px-3 py-2.5 ${
         attention
           ? "border-amber-line bg-amber-soft"
-          : "border-line bg-[#f8faf7]"
+          : "border-line bg-surface-muted"
       }`}
     >
       <span
         className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg ${
           attention
-            ? "bg-white/70 text-amber"
-            : "bg-white text-muted ring-1 ring-line"
+            ? "bg-paper/70 text-amber"
+            : "bg-paper text-muted ring-1 ring-line"
         }`}
       >
         {attention ? (
@@ -108,7 +108,7 @@ function OfferBlock({
         </div>
         <p
           className={`mt-0.5 text-[11px] leading-relaxed ${
-            attention ? "text-[#88622f]" : "text-muted"
+            attention ? "text-amber-ink" : "text-muted"
           }`}
         >
           {description}
@@ -197,7 +197,7 @@ export default function OrderItems({
               >
                 Товарные позиции
               </h2>
-              <span className="rounded-full border border-line bg-[#f7f9f6] px-2.5 py-1 text-[10px] font-extrabold text-muted">
+              <span className="rounded-full border border-line bg-surface-soft px-2.5 py-1 text-[10px] font-extrabold text-muted">
                 {items.length} позиций
               </span>
             </div>
@@ -216,14 +216,14 @@ export default function OrderItems({
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="Найти позицию или артикул"
                 aria-label="Поиск по товарным позициям"
-                className="h-10 w-full rounded-xl border border-line bg-[#fafbf9] pl-9 pr-9 text-xs font-medium text-ink outline-none transition placeholder:text-muted/70 focus:border-brand/40 focus:bg-paper focus:ring-4 focus:ring-brand/10"
+                className="h-10 w-full rounded-xl border border-line bg-surface-subtle pl-9 pr-9 text-xs font-medium text-ink outline-none transition placeholder:text-muted/70 focus:border-brand/40 focus:bg-paper focus:ring-4 focus:ring-brand/10"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label="Очистить поиск"
-                  className="absolute right-2.5 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-lg text-muted transition hover:bg-[#edf1ec] hover:text-ink"
+                  className="absolute right-2.5 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-lg text-muted transition hover:bg-surface-chip hover:text-ink"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -243,14 +243,14 @@ export default function OrderItems({
                 aria-pressed={active}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-bold transition ${
                   active
-                    ? "border-ink bg-ink text-white"
-                    : "border-line bg-paper text-ink-soft hover:border-line-strong hover:bg-[#f8faf7]"
+                    ? "border-ink bg-ink text-canvas"
+                    : "border-line bg-paper text-ink-soft hover:border-line-strong hover:bg-surface-hover"
                 }`}
               >
                 {button.label}
                 <span
                   className={`rounded-full px-1.5 py-0.5 text-[9px] font-extrabold tabular-nums ${
-                    active ? "bg-white/15 text-white" : "bg-[#f1f4f0] text-muted"
+                    active ? "bg-canvas/20 text-canvas" : "bg-surface-chip text-muted"
                   }`}
                 >
                   {button.count}
@@ -272,7 +272,7 @@ export default function OrderItems({
 
       {visibleItems.length === 0 ? (
         <div className="px-5 py-14 text-center sm:px-6">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#f2f6f3] text-muted">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-surface-icon text-muted">
             <Package className="h-5 w-5" />
           </span>
           <div className="mt-3 text-sm font-bold text-ink">
@@ -285,7 +285,7 @@ export default function OrderItems({
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-4 rounded-xl border border-line bg-paper px-4 py-2 text-xs font-bold text-ink transition hover:bg-[#f8faf7]"
+            className="mt-4 rounded-xl border border-line bg-paper px-4 py-2 text-xs font-bold text-ink transition hover:bg-surface-hover"
           >
             Показать все позиции
           </button>
@@ -294,7 +294,7 @@ export default function OrderItems({
         <>
           {/* Desktop table */}
           <div className="hidden xl:block">
-            <div className="grid grid-cols-[minmax(0,1fr)_78px_108px_120px_132px] gap-4 border-b border-line bg-[#fafbf9] px-6 py-2.5 text-[9px] font-extrabold uppercase tracking-[0.14em] text-muted">
+            <div className="grid grid-cols-[minmax(0,1fr)_78px_108px_120px_132px] gap-4 border-b border-line bg-surface-subtle px-6 py-2.5 text-[9px] font-extrabold uppercase tracking-[0.14em] text-muted">
               <div>Позиция покупателя и товар поставщика</div>
               <div className="text-right">Кол-во</div>
               <div className="text-right">Цена</div>
@@ -310,7 +310,7 @@ export default function OrderItems({
                   <div
                     key={item.id}
                     className={`grid grid-cols-[minmax(0,1fr)_78px_108px_120px_132px] gap-4 border-b border-line px-6 py-5 transition-colors last:border-b-0 ${
-                      pendingEmphasized ? "bg-[#fffcf7]" : "hover:bg-[#fbfcfa]"
+                      pendingEmphasized ? "bg-surface-warm" : "hover:bg-surface-hover"
                     }`}
                   >
                     <div className="flex min-w-0 gap-3">
@@ -385,7 +385,7 @@ export default function OrderItems({
                   key={item.id}
                   className={`rounded-2xl border p-4 ${
                     pendingEmphasized
-                      ? "border-amber-line bg-[#fffcf7]"
+                      ? "border-amber-line bg-surface-warm"
                       : "border-line bg-paper"
                   }`}
                 >
@@ -398,7 +398,7 @@ export default function OrderItems({
                           {String(item.id).padStart(2, "0")}
                         </span>
                         {hasOffer ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-[#bfe0d5] bg-brand-soft px-2 py-0.5 text-[9px] font-extrabold text-brand">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-brand-line bg-brand-soft px-2 py-0.5 text-[9px] font-extrabold text-brand">
                             <Check className="h-2.5 w-2.5" strokeWidth={3} />
                             Подобрано
                           </span>
@@ -409,7 +409,7 @@ export default function OrderItems({
                               : "Ожидает подбора"}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-line bg-[#f4f6f3] px-2 py-0.5 text-[9px] font-extrabold text-muted">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-disabled px-2 py-0.5 text-[9px] font-extrabold text-muted">
                             Ожидает подбора
                           </span>
                         )}
@@ -427,7 +427,7 @@ export default function OrderItems({
                   />
 
                   <div className="mt-3 grid grid-cols-2 gap-2">
-                    <div className="rounded-xl border border-line bg-[#fafbf9] px-3 py-2.5">
+                    <div className="rounded-xl border border-line bg-surface-subtle px-3 py-2.5">
                       <div className="text-[9px] font-extrabold uppercase tracking-[0.1em] text-muted">
                         Количество
                       </div>
@@ -435,7 +435,7 @@ export default function OrderItems({
                         {item.quantity} {item.unit}
                       </div>
                     </div>
-                    <div className="rounded-xl border border-line bg-[#fafbf9] px-3 py-2.5">
+                    <div className="rounded-xl border border-line bg-surface-subtle px-3 py-2.5">
                       <div className="text-[9px] font-extrabold uppercase tracking-[0.1em] text-muted">
                         Цена
                       </div>
@@ -445,7 +445,7 @@ export default function OrderItems({
                           : "—"}
                       </div>
                     </div>
-                    <div className="rounded-xl border border-line bg-[#fafbf9] px-3 py-2.5">
+                    <div className="rounded-xl border border-line bg-surface-subtle px-3 py-2.5">
                       <div className="text-[9px] font-extrabold uppercase tracking-[0.1em] text-muted">
                         Сумма
                       </div>
@@ -463,7 +463,7 @@ export default function OrderItems({
                         )}
                       </div>
                     </div>
-                    <div className="rounded-xl border border-line bg-[#fafbf9] px-3 py-2.5">
+                    <div className="rounded-xl border border-line bg-surface-subtle px-3 py-2.5">
                       <div className="text-[9px] font-extrabold uppercase tracking-[0.1em] text-muted">
                         Отгрузка
                       </div>
@@ -481,7 +481,7 @@ export default function OrderItems({
         </>
       )}
 
-      <div className="flex flex-col gap-3 border-t border-line bg-[#fafbf9] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <div className="flex flex-col gap-3 border-t border-line bg-surface-subtle px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="flex max-w-[640px] items-start gap-2.5">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
           <p className="text-[11px] leading-relaxed text-muted">

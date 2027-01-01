@@ -15,7 +15,7 @@ export default function RequisitesCard({ payer }: RequisitesCardProps) {
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#f2f6f3] text-brand ring-1 ring-line">
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-surface-icon text-brand ring-1 ring-line">
             <Building2 className="h-4 w-4" />
           </span>
           <div>
@@ -30,7 +30,7 @@ export default function RequisitesCard({ payer }: RequisitesCardProps) {
             </div>
           </div>
         </div>
-        <span className="rounded-full border border-line bg-[#f7f9f6] px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.1em] text-muted">
+        <span className="rounded-full border border-line bg-surface-soft px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.1em] text-muted">
           Учебные
         </span>
       </div>
@@ -40,7 +40,7 @@ export default function RequisitesCard({ payer }: RequisitesCardProps) {
           {payer.name}
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <div className="rounded-xl border border-line bg-[#fafbf9] px-3 py-2.5">
+          <div className="rounded-xl border border-line bg-surface-subtle px-3 py-2.5">
             <div className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-muted">
               ИНН
             </div>
@@ -48,7 +48,7 @@ export default function RequisitesCard({ payer }: RequisitesCardProps) {
               {payer.inn}
             </div>
           </div>
-          <div className="rounded-xl border border-line bg-[#fafbf9] px-3 py-2.5">
+          <div className="rounded-xl border border-line bg-surface-subtle px-3 py-2.5">
             <div className="text-[9px] font-extrabold uppercase tracking-[0.12em] text-muted">
               КПП
             </div>
@@ -77,7 +77,7 @@ export default function RequisitesCard({ payer }: RequisitesCardProps) {
 
       <div className="mt-4 flex gap-2.5 rounded-2xl border border-amber-line bg-amber-soft p-3.5">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber" />
-        <p className="text-[11px] leading-relaxed text-[#87612e]">
+        <p className="text-[11px] leading-relaxed text-amber-ink">
           {payer.note}
         </p>
       </div>

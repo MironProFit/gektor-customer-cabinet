@@ -33,7 +33,7 @@ function StepIcon({
 }) {
   if (state === "done") {
     return (
-      <span className="relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-white shadow-[0_6px_14px_-8px_rgba(14,111,92,0.8)]">
+      <span className="relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-solid text-white shadow-[0_6px_14px_-8px_rgba(14,111,92,0.8)]">
         <Check className="h-4 w-4" strokeWidth={2.5} />
       </span>
     );
@@ -42,7 +42,7 @@ function StepIcon({
     const styles = TONE_STYLES[tone];
     return (
       <span
-        className={`relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-white text-white shadow-[0_6px_14px_-8px_rgba(14,111,92,0.7)] ring-4 ring-[#eef5f0] ${styles.bar}`}
+        className={`relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-paper text-white shadow-[0_6px_14px_-8px_rgba(14,111,92,0.7)] ring-4 ring-step-ring ${styles.bar}`}
       >
         {tone === "amber" ? (
           <AlertTriangle className="h-4 w-4" />
@@ -114,7 +114,7 @@ export default function StatusCard({ status, onConfirm }: StatusCardProps) {
         </p>
 
         <div className="mt-5 grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-stretch">
-          <div className="flex gap-3 rounded-2xl border border-line bg-[#f8faf7] p-3.5 sm:p-4">
+          <div className="flex gap-3 rounded-2xl border border-line bg-surface-muted p-3.5 sm:p-4">
             <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-paper text-brand ring-1 ring-line">
               <ArrowRight className="h-4 w-4" />
             </span>
@@ -136,7 +136,7 @@ export default function StatusCard({ status, onConfirm }: StatusCardProps) {
                   <div className="text-xs font-extrabold text-amber">
                     Требуется ваше действие
                   </div>
-                  <p className="mt-1 text-[11px] leading-relaxed text-[#8b632e]">
+                  <p className="mt-1 text-[11px] leading-relaxed text-amber-ink">
                     {meta.actionHint}
                   </p>
                 </div>
@@ -144,14 +144,14 @@ export default function StatusCard({ status, onConfirm }: StatusCardProps) {
               <button
                 type="button"
                 onClick={onConfirm}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-amber px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-[#8d5512] active:scale-[0.99]"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-amber-solid px-4 py-2.5 text-xs font-extrabold text-white transition hover:bg-amber-solid-hover active:scale-[0.99]"
               >
                 {meta.actionLabel}
                 <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
               </button>
             </div>
           ) : (
-            <div className="flex items-center gap-3 rounded-2xl border border-[#d7e8df] bg-brand-soft px-4 py-3 text-[12px] font-semibold text-brand">
+            <div className="flex items-center gap-3 rounded-2xl border border-brand-line bg-brand-soft px-4 py-3 text-[12px] font-semibold text-brand">
               <ShieldCheck className="h-4 w-4 shrink-0" />
               От вас пока ничего не требуется
             </div>

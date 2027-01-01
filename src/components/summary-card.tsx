@@ -48,8 +48,8 @@ export default function SummaryCard({
             showOffers && pendingCount > 0
               ? "border-amber-line bg-amber-soft text-amber"
               : showOffers
-                ? "border-[#bfe0d5] bg-brand-soft text-brand"
-                : "border-line bg-[#f3f5f2] text-muted"
+                ? "border-brand-line bg-brand-soft text-brand"
+                : "border-line bg-surface-chip text-muted"
           }`}
         >
           {showOffers && pendingCount > 0
@@ -73,7 +73,7 @@ export default function SummaryCard({
             {showOffers ? `${matchedCount} из ${totalCount}` : `0 из ${totalCount}`}
           </span>
         </div>
-        <div className="h-2 overflow-hidden rounded-full bg-[#edf1ec]">
+        <div className="h-2 overflow-hidden rounded-full bg-track">
           <div
             className="h-full rounded-full bg-brand transition-all duration-500"
             style={{ width: `${showOffers ? progress : 0}%` }}
@@ -84,21 +84,21 @@ export default function SummaryCard({
       {showOffers && pendingCount > 0 ? (
         <div className="mt-4 flex gap-2.5 rounded-2xl border border-amber-line bg-amber-soft p-3.5">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber" />
-          <p className="text-[11px] leading-relaxed text-[#87612e]">
+          <p className="text-[11px] leading-relaxed text-amber-ink">
             <span className="font-bold text-amber">Итог предварительный.</span>{" "}
             Позиция №10 ещё подбирается и не входит в сумму — после её подбора
             стоимость может измениться.
           </p>
         </div>
       ) : showOffers ? (
-        <div className="mt-4 flex gap-2.5 rounded-2xl border border-[#cfe6dc] bg-brand-soft p-3.5">
+        <div className="mt-4 flex gap-2.5 rounded-2xl border border-brand-line bg-brand-soft p-3.5">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-          <p className="text-[11px] leading-relaxed text-[#225d50]">
+          <p className="text-[11px] leading-relaxed text-brand-ink">
             Все позиции подобраны, стоимость зафиксирована.
           </p>
         </div>
       ) : (
-        <div className="mt-4 flex gap-2.5 rounded-2xl border border-line bg-[#f7f9f6] p-3.5">
+        <div className="mt-4 flex gap-2.5 rounded-2xl border border-line bg-surface-soft p-3.5">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
           <p className="text-[11px] leading-relaxed text-muted">
             Менеджер проверяет список. Цены, сроки и счёт появятся после начала
@@ -110,7 +110,7 @@ export default function SummaryCard({
       <div className="mt-5 border-t border-line pt-5">
         <div className="mb-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-[#f2f6f3] text-brand ring-1 ring-line">
+            <span className="grid h-8 w-8 place-items-center rounded-xl bg-surface-icon text-brand ring-1 ring-line">
               <FileText className="h-4 w-4" />
             </span>
             <div>
@@ -120,7 +120,7 @@ export default function SummaryCard({
               <div className="text-xs font-bold text-ink">{invoice.number}</div>
             </div>
           </div>
-          <span className="rounded-full border border-line bg-[#f7f9f6] px-2 py-1 text-[9px] font-bold uppercase tracking-[0.1em] text-muted">
+          <span className="rounded-full border border-line bg-surface-soft px-2 py-1 text-[9px] font-bold uppercase tracking-[0.1em] text-muted">
             PDF
           </span>
         </div>
@@ -130,7 +130,7 @@ export default function SummaryCard({
             <a
               href={assetPath(invoice.url)}
               download={invoice.filename}
-              className="group flex w-full items-center justify-between gap-3 rounded-2xl bg-brand px-4 py-3.5 text-left text-white shadow-[0_14px_28px_-18px_rgba(14,111,92,0.9)] transition hover:bg-brand-dark active:scale-[0.99]"
+              className="group flex w-full items-center justify-between gap-3 rounded-2xl bg-brand-solid px-4 py-3.5 text-left text-white shadow-[0_14px_28px_-18px_rgba(14,111,92,0.9)] transition hover:bg-brand-solid-hover active:scale-[0.99]"
             >
               <span className="flex items-center gap-2.5">
                 <span className="grid h-8 w-8 place-items-center rounded-xl bg-white/15">
@@ -158,7 +158,7 @@ export default function SummaryCard({
             <button
               type="button"
               disabled
-              className="flex w-full items-center justify-center gap-2 rounded-2xl border border-line bg-[#f4f6f3] px-4 py-3.5 text-xs font-extrabold text-muted"
+              className="flex w-full items-center justify-center gap-2 rounded-2xl border border-line bg-surface-disabled px-4 py-3.5 text-xs font-extrabold text-muted"
             >
               <Lock className="h-4 w-4" />
               Счёт пока не сформирован

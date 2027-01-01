@@ -37,7 +37,7 @@ export default function HowItWorksCard() {
           const Icon = step.icon;
           return (
             <div key={step.title} className="flex gap-3">
-              <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#f2f6f3] text-brand ring-1 ring-line">
+              <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-surface-icon text-brand ring-1 ring-line">
                 <Icon className="h-4 w-4" />
               </span>
               <div className="min-w-0">

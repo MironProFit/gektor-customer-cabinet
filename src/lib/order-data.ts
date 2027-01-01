@@ -111,27 +111,27 @@ export const GROUP_META: Record<
   pipe: {
     label: "Трубы",
     short: "ТР",
-    tone: "bg-[#E7F4EE] text-[#0E6F5C] ring-[#BFE3D7]",
+    tone: "bg-pipe-soft text-pipe ring-pipe-line",
   },
   fitting: {
     label: "Фитинги",
     short: "ФТ",
-    tone: "bg-[#EAF1FB] text-[#2563A6] ring-[#C7DBF5]",
+    tone: "bg-fitting-soft text-fitting ring-fitting-line",
   },
   coupling: {
     label: "Соединения",
     short: "СД",
-    tone: "bg-[#F1EBFC] text-[#6D3FBF] ring-[#DACBF4]",
+    tone: "bg-coupling-soft text-coupling ring-coupling-line",
   },
   cap: {
     label: "Заглушки",
     short: "ЗГ",
-    tone: "bg-[#FBF2E4] text-[#A56313] ring-[#EFD9B8]",
+    tone: "bg-cap-soft text-cap ring-cap-line",
   },
   valve: {
     label: "Запорная арматура",
     short: "КЛ",
-    tone: "bg-[#FCEBF0] text-[#B23A5B] ring-[#F1C9D5]",
+    tone: "bg-valve-soft text-valve ring-valve-line",
   },
 };
 
